@@ -62,21 +62,17 @@ function Totals({
 		<>
 			<dl className="mt-4 grid grid-cols-2 gap-2">
 				<div>
-					<dt className="text-[11px] uppercase tracking-wide text-zinc-500">
-						Players
-					</dt>
+					<dt className="text-xs text-zinc-500">Players</dt>
 					<dd className="text-2xl font-bold tabular-nums">{players}</dd>
 				</div>
 				<div>
-					<dt className="text-[11px] uppercase tracking-wide text-zinc-500">
-						Solve rate
-					</dt>
+					<dt className="text-xs text-zinc-500">Solve rate</dt>
 					<dd className="text-2xl font-bold tabular-nums">
 						{players === 0 ? "-" : `${percent(wins, players)}%`}
 					</dd>
 				</div>
 			</dl>
-			<p className="mt-6 mb-2 text-left text-xs font-medium uppercase tracking-wide text-zinc-500">
+			<p className="mt-6 mb-2 text-left text-xs font-medium text-zinc-500">
 				Global distribution
 			</p>
 			<ol className="space-y-1">
@@ -154,9 +150,7 @@ export function GlobalStats({
 	}
 	return (
 		<section className="mt-8 text-center">
-			<h2 className="text-xs font-medium uppercase tracking-[0.2em] text-zinc-500">
-				Global stats
-			</h2>
+			<h2 className="text-xs font-medium text-zinc-500">Global stats</h2>
 			{board.late === true ? (
 				<p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
 					Late play, not counted

@@ -27,3 +27,11 @@ test("the Supabase library is imported only as a type or lazily", () => {
 		filesMatching(/^import\s+(?!type\b)[^;]*["']@supabase\/supabase-js["']/m),
 	).toEqual([]);
 });
+
+test("no product file sets text in capitals or at 11 px in a label", () => {
+	expect(filesMatching(/\buppercase\b/)).toEqual([]);
+	// The tab bar labels in the shell stay at 11 px (ticket #342 leaves them).
+	expect(
+		filesMatching(/text-\[11px\]/).filter((path) => path !== "./ui/shell.tsx"),
+	).toEqual([]);
+});
