@@ -20,6 +20,7 @@ import {
 import { isLate } from "../engine/utc";
 import type { CurrentDailies } from "../remote/remote";
 import { categoryStats } from "./category-stats";
+import { CONTENT_WIDTH } from "./content-width";
 import { DailyReveal } from "./daily-reveal";
 import { DigitSubmit } from "./digit-keypad";
 import { DigitSlots, type DigitSlotsHandle, SLOT_KEYS } from "./digit-slots";
@@ -344,7 +345,7 @@ export function DailyLoading({
 	onRetry?: () => void;
 }) {
 	return (
-		<main className="mx-auto w-full max-w-md px-4 pb-6 sm:max-w-lg">
+		<main className={`${CONTENT_WIDTH} pb-6`}>
 			{top}
 			<LoadStatus state={state} onRetry={onRetry} />
 		</main>
@@ -484,7 +485,9 @@ export function DailyBoard({
 	}
 
 	return (
-		<main className="mx-auto w-full max-w-md px-4 [--board-pad-bottom:1.5rem] pb-(--board-pad-bottom) sm:max-w-lg">
+		<main
+			className={`${CONTENT_WIDTH} [--board-pad-bottom:1.5rem] pb-(--board-pad-bottom)`}
+		>
 			{top}
 			<div className="[view-transition-name:switcher-content]">
 				<header className="mt-8 text-center">

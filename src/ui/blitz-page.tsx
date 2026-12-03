@@ -35,6 +35,7 @@ import {
 	type BlitzTab,
 	DEFAULT_BLITZ_SEARCH,
 } from "./blitz-url";
+import { CONTENT_WIDTH } from "./content-width";
 import { DigitSubmit } from "./digit-keypad";
 import { DigitSlots, type DigitSlotsHandle } from "./digit-slots";
 import { defaultGuessMessage, invertedGuessMessage } from "./guess-copy";
@@ -933,7 +934,7 @@ export function BlitzPage({
 			);
 		return (
 			<>
-				<main className="mx-auto w-full max-w-md px-4 pb-6 sm:max-w-lg">
+				<main className={`${CONTENT_WIDTH} pb-6`}>
 					<PageHeading>Blitz</PageHeading>
 					<ProgressNotice show={saveWarning} />
 					{backend ? (
@@ -983,7 +984,7 @@ export function BlitzPage({
 		const displayBest =
 			best === undefined ? run.score : Math.max(best.score, run.score);
 		return (
-			<main className="mx-auto w-full max-w-md px-4 pb-6 text-center sm:max-w-lg">
+			<main className={`${CONTENT_WIDTH} pb-6 text-center`}>
 				<PageHeading>Blitz</PageHeading>
 				<ProgressNotice show={saveWarning} />
 				<p className="mt-6 text-lg font-medium text-zinc-700 dark:text-zinc-300">
@@ -1026,7 +1027,7 @@ export function BlitzPage({
 	const puzzle = currentEntry(run, protocols, applications);
 	if (!puzzle) {
 		return (
-			<main>
+			<main className={`${CONTENT_WIDTH} pb-6`}>
 				<PageHeading>Blitz</PageHeading>
 			</main>
 		);
@@ -1041,7 +1042,7 @@ export function BlitzPage({
 	const blurb = inverted ? invertedBlurb(puzzle, categoryCatalog) : null;
 
 	return (
-		<main className="mx-auto w-full max-w-md px-4 pb-6 sm:max-w-lg">
+		<main className={`${CONTENT_WIDTH} pb-6`}>
 			<ProgressNotice show={saveWarning} />
 			<div className="mt-4 flex items-center justify-between gap-4">
 				<Hearts run={run} />

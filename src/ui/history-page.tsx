@@ -11,6 +11,7 @@ import { DAILY_CATEGORIES } from "../engine/types";
 import type { Persist } from "../persist/storage";
 import { useAfterFirstRender } from "./after-first-render";
 import { localDate, localTime, SetupBadges } from "./blitz-badges";
+import { CONTENT_WIDTH } from "./content-width";
 import { DailyGroupList, DailyRowLink } from "./daily-row";
 import { PageHeading } from "./page-heading";
 import { usePulled } from "./pulled";
@@ -193,7 +194,7 @@ function BlitzSegment({ persist }: { persist: Persist }) {
 export function HistoryPage({ segment }: { segment: "daily" | "blitz" }) {
 	const { persist } = useRouteContext({ from: "__root__" });
 	return (
-		<main className="mx-auto w-full max-w-md px-4 pb-6 sm:max-w-lg">
+		<main className={`${CONTENT_WIDTH} pb-6`}>
 			<PageHeading id={HEADING_ID}>History</PageHeading>
 			<HistorySwitcher segment={segment} />
 			{segment === "daily" ? (
