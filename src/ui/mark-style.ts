@@ -14,6 +14,17 @@ export const MARK_BACKGROUND: Record<Mark, string> = {
 	absent: "bg-zinc-500 text-white dark:bg-zinc-600",
 };
 
+const MARK_BORDER: Record<Mark, string> = {
+	placed: "border-emerald-500",
+	present: "border-yellow-500",
+	absent: "border-zinc-500 dark:border-zinc-600",
+};
+
+// The border and background colours of a board tile.
+export function tileMarkClasses(mark: Mark): string {
+	return `${MARK_BORDER[mark]} ${MARK_BACKGROUND[mark]}`;
+}
+
 // A digit that has no mark yet (never typed).
 const UNKNOWN_MARK =
 	"bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400";
