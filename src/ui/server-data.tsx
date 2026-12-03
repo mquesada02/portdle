@@ -30,7 +30,8 @@ export const OFFLINE_MESSAGE =
 	"You're offline. Portdle needs a connection to load puzzles.";
 
 // The shared panel a screen shows in place of its content when the catalog or
-// the current Dailies could not load. The message follows the connection.
+// the current Dailies could not load, or a section shows when its own read
+// failed (Leaderboards, global stats). The message follows the connection.
 export function ErrorPanel({
 	onRetry,
 	compact = false,
