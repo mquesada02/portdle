@@ -6,7 +6,8 @@ import { createPersist } from "../persist/storage";
 import { catalog, currentEntry } from "../test/blitz";
 import { padToAnswer } from "../test/dailies";
 import { createFakeRemote } from "../test/fake-remote";
-import { memoryStore, portDigits, renderBlitz } from "../test/helpers";
+import { memoryStore, portDigits } from "../test/helpers";
+import { renderBlitz } from "../test/ui-helpers";
 
 type User = ReturnType<typeof userEvent.setup>;
 

@@ -5,12 +5,8 @@ import type { BlitzRun } from "../engine/types";
 import { createPersist } from "../persist/storage";
 import { currentEntry, missThree } from "../test/blitz";
 import { padToAnswer } from "../test/dailies";
-import {
-	memoryStore,
-	portDigits,
-	renderBlitz,
-	stubViewTransitions,
-} from "../test/helpers";
+import { memoryStore, portDigits, stubViewTransitions } from "../test/helpers";
+import { renderBlitz } from "../test/ui-helpers";
 
 function fakeRun(overrides: Partial<BlitzRun> = {}): BlitzRun {
 	return {

@@ -12,9 +12,9 @@ import {
 	loaded,
 	memoryStore,
 	portDigits,
-	SERVER_MESSAGE,
 	stubMatchMedia,
 } from "../test/helpers";
+import { SERVER_MESSAGE } from "../test/ui-helpers";
 import { App } from "./app";
 
 const mixedAnswer = dailyOn("mixed");

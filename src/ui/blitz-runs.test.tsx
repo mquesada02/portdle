@@ -4,7 +4,8 @@ import { afterEach, expect, test } from "vitest";
 import type { BlitzRun } from "../engine/types";
 import { createPersist } from "../persist/storage";
 import { missThree } from "../test/blitz";
-import { memoryStore, renderBlitz } from "../test/helpers";
+import { memoryStore } from "../test/helpers";
+import { renderBlitz } from "../test/ui-helpers";
 
 afterEach(() => {
 	cleanup();
