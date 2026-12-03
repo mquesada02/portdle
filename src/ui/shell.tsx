@@ -1,6 +1,8 @@
 import {
 	Link,
 	Outlet,
+	rootRouteId,
+	trimPathRight,
 	useLinkProps,
 	useRouteContext,
 	useRouterState,
@@ -115,11 +117,21 @@ export function Shell() {
 	const pathname = useRouterState({
 		select: (state) => state.location.pathname,
 	});
-	// The last match is the page's own route; on an unknown path it is the
-	// root, which has no entry.
+	// The last match is the page's own route. On an unknown path the page is the
+	// not-found page and `routeId` is undefined: the last match is then the root,
+	// or a page route that the address goes below (such as /blitz/x) and does not
+	// cover. The not-found page has no head entry and no current tab.
 	const routeId = useRouterState({
-		select: (state): string | undefined => state.matches.at(-1)?.routeId,
+		select: (state): string | undefined => {
+			const last = state.matches.at(-1);
+			return last !== undefined &&
+				last.routeId !== rootRouteId &&
+				trimPathRight(last.pathname) === trimPathRight(state.location.pathname)
+				? last.routeId
+				: undefined;
+		},
 	});
+	const isKnownPage = routeId !== undefined;
 	useEffect(() => {
 		syncHead(routeId ? HEAD[routeId] : undefined);
 	}, [routeId]);
@@ -174,7 +186,7 @@ export function Shell() {
 						className="fixed inset-x-0 bottom-0 z-10 grid h-(--tab-bar-height) grid-cols-4 border-t border-zinc-200 bg-zinc-50 pb-[env(safe-area-inset-bottom)] [view-transition-name:shell-nav] md:static md:h-auto md:flex md:gap-1 md:border-0 md:bg-transparent md:pb-0 dark:border-zinc-800 dark:bg-zinc-950"
 					>
 						{NAV.map((item) => {
-							const isActive = onScreen(item, pathname);
+							const isActive = isKnownPage && onScreen(item, pathname);
 							return (
 								<Link
 									key={item.to}

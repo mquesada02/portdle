@@ -582,10 +582,57 @@ test("an unknown path has the default title and no description or canonical link
 	expect(headValues()).toEqual({ descriptions: [], canonicals: [] });
 });
 
-test("the old board path shows the default not-found screen", async () => {
+test("an unknown path below a page's path has the default head", async () => {
+	seedPrerenderedHead();
+	await renderApp({ path: "/portdle/blitz/x" });
+	expect(headValues()).toEqual({ descriptions: [], canonicals: [] });
+});
+
+test("the old board path shows the not-found page", async () => {
 	await renderApp({ path: "/portdle/archive/mixed/2026-09-10" });
-	expect(screen.getByText("Not Found")).toBeTruthy();
+	expect(
+		screen.getByRole("heading", { level: 1, name: "Page not found" }),
+	).toBeTruthy();
 	expect(screen.queryByText("No Daily on this day.")).toBeNull();
+});
+
+test("an unknown path shows the not-found page in the shell, and its link shows the Daily", async () => {
+	const user = userEvent.setup();
+	const persist = createPersist(memoryStore());
+	persist.writeHowToSeen();
+	await renderApp({ persist, path: "/portdle/nowhere" });
+	expect(
+		screen.getByRole("heading", { level: 1, name: "Page not found" }),
+	).toBeTruthy();
+	expect(screen.getByText("This page does not exist.")).toBeTruthy();
+	expect(
+		within(screen.getByRole("navigation", { name: "Main" })).getAllByRole(
+			"link",
+		),
+	).toHaveLength(4);
+	await user.click(screen.getByRole("link", { name: "Go to today's Daily" }));
+	expect(
+		await screen.findByRole("heading", {
+			level: 1,
+			name: dailyOn("mixed").name,
+		}),
+	).toBeTruthy();
+	expect(
+		screen.getByRole("link", { name: "Daily", current: "page" }),
+	).toBeTruthy();
+});
+
+test("no tab is current on the not-found page, also below a tab's path", async () => {
+	for (const path of [
+		"/portdle/nowhere",
+		"/portdle/archive/mixed/2026-09-10",
+		"/portdle/blitz/x",
+	]) {
+		cleanup();
+		await renderApp({ path });
+		const mainNav = screen.getByRole("navigation", { name: "Main" });
+		expect(within(mainNav).queryByRole("link", { current: "page" })).toBeNull();
+	}
 });
 
 test("an unknown path keeps the default tab title", async () => {
