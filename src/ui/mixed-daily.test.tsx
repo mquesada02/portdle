@@ -411,7 +411,7 @@ test("the Daily shows loading until both reads arrive", async () => {
 			history={createMemoryHistory({ initialEntries: ["/portdle/"] })}
 		/>,
 	);
-	expect(await screen.findByText("Loading...")).toBeTruthy();
+	expect(await screen.findByText("Loading…")).toBeTruthy();
 	release();
 	expect(
 		await screen.findByRole("heading", { level: 1, name: mixedAnswer.name }),

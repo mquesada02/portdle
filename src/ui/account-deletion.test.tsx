@@ -237,7 +237,7 @@ test("Delete account is absent while the account loads and when it failed to loa
 	const release = remote.holdGetAccount();
 	await renderApp(remote);
 	await user.click(accountButton());
-	expect(screen.getByText("Loading account.")).toBeTruthy();
+	expect(screen.getByText("Loading account…")).toBeTruthy();
 	expect(screen.queryByRole("button", { name: "Delete account" })).toBeNull();
 	release();
 	await screen.findByRole("button", { name: "Delete account" });

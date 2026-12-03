@@ -250,7 +250,7 @@ export function Leaderboards({
 			</div>
 			<div role="status">
 				{result.status === "loading" ? (
-					<p className="mt-4 text-sm">Loading…</p>
+					<p className="mt-4 text-center text-sm">Loading…</p>
 				) : null}
 			</div>
 			{result.status === "error" ? (

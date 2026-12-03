@@ -363,7 +363,7 @@ export function AccountMenu({
 						className="absolute right-0 top-full mt-2 flex w-64 flex-col gap-2 rounded-2xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-xl dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
 					>
 						{view.kind === "loading" && (
-							<p className="text-sm">Loading account.</p>
+							<p className="text-center text-sm">Loading account…</p>
 						)}
 						{view.kind === "signedOut" && (
 							<>
