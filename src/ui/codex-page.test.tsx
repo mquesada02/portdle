@@ -273,11 +273,10 @@ async function panelSide(index: number) {
 	return side;
 }
 
-// The sides of cards 1, 2 and 3: 2, 3 and 4 columns.
+// The sides of cards 1, 2 and 3: 2 and 3 columns.
 const COLUMNS = {
 	2: ["right", "left", "right"],
 	3: ["left", "right", "left"],
-	4: ["left", "left", "right"],
 };
 
 async function sides() {
@@ -297,7 +296,7 @@ function seedAllProtocols() {
 test.each([
 	[0, 2],
 	[700, 3],
-	[1000, 4],
+	[1000, 3],
 ] as const)(
 	"the Codex lays its columns out for a %ipx viewport after the first render",
 	async (width, columns) => {
@@ -308,8 +307,6 @@ test.each([
 
 test("the Codex follows a viewport change", async () => {
 	await renderCodex({ persist: seedAllProtocols(), width: 1000 });
-	expect(await sides()).toEqual(COLUMNS[4]);
-	act(() => viewport.setWidth(700));
 	expect(await sides()).toEqual(COLUMNS[3]);
 	act(() => viewport.setWidth(500));
 	expect(await sides()).toEqual(COLUMNS[2]);

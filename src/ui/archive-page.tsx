@@ -45,7 +45,7 @@ export function ArchivePage() {
 		[persist, current, schedule, pulls],
 	);
 	return (
-		<main>
+		<main className="mx-auto w-full max-w-md px-4 pb-6 sm:max-w-lg">
 			<PageHeading id={HEADING_ID}>Archive</PageHeading>
 			{data.status === "ready" ? (
 				<DailyGroupList
