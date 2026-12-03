@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import theme from "tailwindcss/theme.css?raw";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import type { DailyPersist } from "../engine/types";
 import { createPersist } from "../persist/storage";
 import type { AccountState, DailyGlobalStats } from "../remote/remote";
@@ -22,7 +22,9 @@ import {
 import {
 	loaded,
 	memoryStore,
+	OFFLINE_MESSAGE,
 	portDigits,
+	SERVER_MESSAGE,
 	stubMatchMedia,
 } from "../test/helpers";
 import { App } from "./app";
@@ -96,6 +98,7 @@ function currentRows(): Array<string | null> {
 
 afterEach(() => {
 	cleanup();
+	vi.restoreAllMocks();
 });
 
 test("signed out: finishing shows the totals with the own bar highlighted", async () => {
@@ -263,17 +266,48 @@ test("a loading line shows until the read answers", async () => {
 	expect(stat("Players")).toBe("0");
 });
 
-test("a failed read shows one error line and leaves the Reveal and Share", async () => {
+test("a failed read shows the server message and Try again, and leaves the Reveal and Share", async () => {
 	const remote = createFakeRemote();
 	remote.failDailyStats = true;
 	const persist = createPersist(memoryStore());
 	persist.writeDaily("mixed", UTC_TODAY, wonIn(2, false));
 	await renderDaily({ remote, persist });
-	expect((await screen.findByRole("alert")).textContent).toBe(
-		"Could not load the global stats.",
-	);
+	await screen.findByText(SERVER_MESSAGE);
+	expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
 	expect(screen.getByRole("button", { name: "Share" })).toBeTruthy();
 	expect(screen.getByText("Played")).toBeTruthy();
+});
+
+test("Try again reloads the global stats, shows the loading line, then the totals", async () => {
+	const remote = createFakeRemote();
+	remote.dailyStats[dailyStatsId("mixed", UTC_TODAY)] = TOTALS;
+	remote.failDailyStats = true;
+	const persist = createPersist(memoryStore());
+	persist.writeDaily("mixed", UTC_TODAY, wonIn(2, false));
+	await renderDaily({ remote, persist });
+	await screen.findByText(SERVER_MESSAGE);
+	remote.failDailyStats = false;
+	const release = remote.holdDailyStats();
+	const user = userEvent.setup();
+	await user.click(screen.getByRole("button", { name: "Try again" }));
+	await screen.findByText("Loading global stats…");
+	expect(screen.queryByText(SERVER_MESSAGE)).toBeNull();
+	release();
+	await waitFor(() => expect(stat("Players")).toBe("8"));
+	expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+	expect(remote.dailyStatsCalls).toBe(2);
+	expect(screen.getByRole("button", { name: "Share" })).toBeTruthy();
+});
+
+test("offline, a failed read shows the offline message with Try again", async () => {
+	vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+	const remote = createFakeRemote();
+	remote.failDailyStats = true;
+	const persist = createPersist(memoryStore());
+	persist.writeDaily("mixed", UTC_TODAY, wonIn(2, false));
+	await renderDaily({ remote, persist });
+	await screen.findByText(OFFLINE_MESSAGE);
+	expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
 });
 
 test("a read that answers after the player left leaves the new screen without a block", async () => {

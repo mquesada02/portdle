@@ -20,6 +20,7 @@ import {
 } from "../test/fake-remote";
 import {
 	memoryStore,
+	OFFLINE_MESSAGE,
 	SERVER_MESSAGE,
 	stubMatchMedia,
 	stubViewTransitions,
@@ -35,6 +36,7 @@ const SIGNED_IN: AccountState = {
 
 afterEach(() => {
 	cleanup();
+	vi.restoreAllMocks();
 	vi.useRealTimers();
 });
 
@@ -234,18 +236,89 @@ test("a loading line shows until the read answers", async () => {
 	expect(screen.getByRole("status").textContent).toBe("");
 });
 
-test("a failed read shows an error line, not the empty line", async () => {
+test("a failed read shows the server message and Try again, not the empty line", async () => {
 	const remote = createFakeRemote();
 	remote.failLeaderboard = true;
 	const user = userEvent.setup();
 	await mountBlitz(remote);
 	await openLeaderboards(user);
-	expect((await screen.findByRole("alert")).textContent).toBe(
-		"Could not load this Leaderboard.",
-	);
+	await screen.findByText(SERVER_MESSAGE);
+	expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
 	expect(
 		screen.queryByText("Nobody has played this Leaderboard yet."),
 	).toBeNull();
+});
+
+test("Try again reloads the same Leaderboard, shows the loading line, then the ranked list", async () => {
+	const remote = createFakeRemote();
+	remote.leaderboards[ALL_TIME_MIXED_DEFAULT_SPRINT] = [row(1, "Grace", 20)];
+	remote.failLeaderboard = true;
+	const user = userEvent.setup();
+	await mountBlitz(remote);
+	await openLeaderboards(user);
+	await screen.findByText(SERVER_MESSAGE);
+	remote.failLeaderboard = false;
+	const release = remote.holdLeaderboard();
+	await user.click(screen.getByRole("button", { name: "Try again" }));
+	await screen.findByText("Loading…");
+	expect(screen.queryByText(SERVER_MESSAGE)).toBeNull();
+	release();
+	await screen.findByText("Grace");
+	expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+	expect(remote.leaderboardCalls).toHaveLength(2);
+	expect(remote.leaderboardCalls[1]).toEqual(remote.leaderboardCalls[0]);
+});
+
+test("Try again keeps the picked filters and works again after a second failure", async () => {
+	const remote = createFakeRemote();
+	remote.failLeaderboard = true;
+	const user = userEvent.setup();
+	await mountBlitz(remote);
+	await openLeaderboards(user);
+	await user.click(await screen.findByRole("radio", { name: "Weekly" }));
+	await screen.findByText(SERVER_MESSAGE);
+	const failed = remote.leaderboardCalls.length;
+	await user.click(screen.getByRole("button", { name: "Try again" }));
+	await waitFor(() => expect(remote.leaderboardCalls).toHaveLength(failed + 1));
+	await screen.findByText(SERVER_MESSAGE);
+	expect(remote.leaderboardCalls.at(-1)?.window).toBe("weekly");
+	remote.failLeaderboard = false;
+	remote.leaderboards[
+		leaderboardId({
+			window: "weekly",
+			category: "mixed",
+			orientation: "default",
+			mode: "sprint",
+		})
+	] = [row(1, "Ada", 5)];
+	await user.click(screen.getByRole("button", { name: "Try again" }));
+	await screen.findByText("Ada");
+});
+
+test("Try again does not push pending changes again", async () => {
+	const remote = createFakeRemote(SIGNED_IN);
+	remote.failLeaderboard = true;
+	const user = userEvent.setup();
+	await mountBlitz(remote);
+	await openLeaderboards(user);
+	await screen.findByText(SERVER_MESSAGE);
+	const pullsBeforeRetry = remote.pullCalls;
+	remote.failLeaderboard = false;
+	await user.click(screen.getByRole("button", { name: "Try again" }));
+	await screen.findByText("Nobody has played this Leaderboard yet.");
+	expect(remote.leaderboardCalls).toHaveLength(2);
+	expect(remote.pullCalls).toBe(pullsBeforeRetry);
+});
+
+test("offline, a failed read shows the offline message with Try again", async () => {
+	vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+	const remote = createFakeRemote();
+	remote.failLeaderboard = true;
+	const user = userEvent.setup();
+	await mountBlitz(remote);
+	await openLeaderboards(user);
+	await screen.findByText(OFFLINE_MESSAGE);
+	expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
 });
 
 test("opening the tab pushes pending changes before the read", async () => {
