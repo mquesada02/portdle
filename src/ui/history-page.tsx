@@ -12,6 +12,7 @@ import type { Persist } from "../persist/storage";
 import { useAfterFirstRender } from "./after-first-render";
 import { localDate, localTime, SetupBadges } from "./blitz-badges";
 import { DailyGroupList, DailyRowLink } from "./daily-row";
+import { PageHeading } from "./page-heading";
 import { usePulled } from "./pulled";
 import { RoundLog } from "./round-log";
 import { useScheduleReads } from "./schedule-rows";
@@ -193,9 +194,7 @@ export function HistoryPage({ segment }: { segment: "daily" | "blitz" }) {
 	const { persist } = useRouteContext({ from: "__root__" });
 	return (
 		<main>
-			<h1 id={HEADING_ID} className="text-2xl font-bold tracking-tight">
-				History
-			</h1>
+			<PageHeading id={HEADING_ID}>History</PageHeading>
 			<HistorySwitcher segment={segment} />
 			{segment === "daily" ? (
 				<DailySegmentList persist={persist} />
