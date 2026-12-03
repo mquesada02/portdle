@@ -68,6 +68,12 @@ function formatTime(seconds: number): string {
 	return `${minutes}:${secs}`;
 }
 
+// The end reason text. The last-run summary, the end card and its
+// announcement all use it, so they cannot disagree.
+function endLabel(ended: BlitzRun["ended"]): string {
+	return ended === "timeout" ? "Time's up" : "Out of lives";
+}
+
 const monotonicNow = () => performance.now();
 
 type BlitzSetup = {
@@ -264,8 +270,9 @@ function LastRun({ run }: { run: BlitzRun | undefined }) {
 							mode={run.mode}
 						/>
 					</span>
+					{/* biome-ignore format: the text nodes of this line decide its pixels in the gate frames */}
 					<p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
-						{run.ended === "timeout" ? "Time's up" : "Out of lives"} ·{" "}
+						{endLabel(run.ended)} ·{" "}
 						{localDate(run.endedAt)} {localTime(run.endedAt)}
 					</p>
 				</div>
@@ -655,7 +662,7 @@ export function BlitzPage() {
 		const bestResult = recordBest(persist, run);
 		setNewBest(bestResult.newBest);
 		setAnnouncement(
-			`${run.ended === "timeout" ? "Time's up" : "Out of lives"}. Score ${run.score}.${bestResult.newBest ? " New best." : ""}`,
+			`${endLabel(run.ended)}. Score ${run.score}.${bestResult.newBest ? " New best." : ""}`,
 		);
 		setPicker((current) => ({
 			...current,
@@ -953,7 +960,7 @@ export function BlitzPage() {
 				<PageHeading>Blitz</PageHeading>
 				<ProgressNotice show={saveWarning} />
 				<p className="mt-6 text-lg font-medium text-zinc-700 dark:text-zinc-300">
-					{ended === "timeout" ? "Time's up" : "Out of lives"}
+					{endLabel(ended)}
 				</p>
 				<p className="mt-2 text-5xl font-bold tabular-nums">
 					Score {run.score}

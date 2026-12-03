@@ -43,6 +43,9 @@ const PROVIDERS = [
 	["github", "GitHub"],
 ] as const satisfies readonly (readonly [Provider, string])[];
 
+const SIGN_IN_REASON =
+	"Sign in to sync your progress across devices and to post your Blitz scores on the public Leaderboards.";
+
 const PENCIL = "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4";
 
 const MENU_BUTTON =
@@ -362,18 +365,32 @@ export function AccountMenu({
 						{view.kind === "loading" && (
 							<p className="text-sm">Loading account.</p>
 						)}
-						{view.kind === "signedOut" &&
-							PROVIDERS.map(([provider, label]) => (
-								<button
-									key={provider}
-									type="button"
-									disabled={busy}
-									onClick={() => signIn(provider)}
-									className={MENU_BUTTON}
-								>
-									Sign in with {label}
-								</button>
-							))}
+						{view.kind === "signedOut" && (
+							<>
+								<p className="text-xs text-zinc-500 dark:text-zinc-400">
+									{SIGN_IN_REASON}{" "}
+									<a
+										href={`${import.meta.env.BASE_URL}privacy.html`}
+										target="_blank"
+										rel="noopener"
+										className="underline"
+									>
+										Privacy
+									</a>
+								</p>
+								{PROVIDERS.map(([provider, label]) => (
+									<button
+										key={provider}
+										type="button"
+										disabled={busy}
+										onClick={() => signIn(provider)}
+										className={MENU_BUTTON}
+									>
+										Sign in with {label}
+									</button>
+								))}
+							</>
+						)}
 						{view.kind === "signedIn" && (
 							<>
 								{editing === null ? (

@@ -75,6 +75,33 @@ test("signed out, the menu lists Google above GitHub and each starts its sign-in
 	expect(remote.signInCalls).toEqual(["google", "github"]);
 });
 
+test("signed out, the menu says what signing in gives, with a Privacy link", async () => {
+	const user = userEvent.setup();
+	await renderApp({ remote: createFakeRemote() });
+	await user.click(accountButton());
+	const line = await screen.findByText(
+		"Sign in to sync your progress across devices and to post your Blitz scores on the public Leaderboards.",
+	);
+	const link = within(line).getByRole("link", { name: "Privacy" });
+	expect(link.getAttribute("href")).toBe(
+		`${import.meta.env.BASE_URL}privacy.html`,
+	);
+	const buttons = screen.getAllByRole("button", { name: /^Sign in with/ });
+	expect(
+		line.compareDocumentPosition(buttons[0] as HTMLElement) &
+			Node.DOCUMENT_POSITION_FOLLOWING,
+	).toBeTruthy();
+});
+
+test("signed in, the menu shows neither the sign-in line nor the Privacy link", async () => {
+	const user = userEvent.setup();
+	await renderApp({ remote: createFakeRemote(SIGNED_IN) });
+	await user.click(accountButton());
+	expect(await screen.findByText("Ada L.")).toBeTruthy();
+	expect(screen.queryByText(/^Sign in to sync your progress/)).toBeNull();
+	expect(screen.queryByRole("link", { name: "Privacy" })).toBeNull();
+});
+
 test("a failed sign-in start shows one error line and the buttons work again", async () => {
 	const user = userEvent.setup();
 	const remote = createFakeRemote();
