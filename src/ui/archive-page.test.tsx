@@ -338,7 +338,7 @@ test("a held past-rows read shows the loading line", async () => {
 	const remote = createFakeRemote();
 	const release = remote.holdSchedule();
 	await open("/portdle/archive", { remote });
-	expect(screen.getByText("Loading...")).toBeTruthy();
+	expect(screen.getByText("Loading…")).toBeTruthy();
 	release();
 	await loaded();
 	expect(screen.getByRole("list", { name: YESTERDAY })).toBeTruthy();

@@ -48,11 +48,11 @@ test("a build with a backend renders the loading frame with no window", async ()
 	const html = await renderRoute("/blitz");
 	// The frame of a build with a remote: the server data is loading, not
 	// failed (a read that started would fail on the inert fetch).
-	expect(html).toContain("Loading...");
+	expect(html).toContain("Loading…");
 });
 
 test("a build with no backend renders the no-remote frame", async () => {
 	vi.stubEnv("VITE_SUPABASE_URL", "");
 	vi.stubEnv("VITE_SUPABASE_ANON_KEY", "");
-	expect(await renderRoute("/blitz")).not.toContain("Loading...");
+	expect(await renderRoute("/blitz")).not.toContain("Loading…");
 });

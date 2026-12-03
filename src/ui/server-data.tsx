@@ -78,7 +78,7 @@ export function LoadStatus({
 	}
 	return (
 		<p role="status" className="py-16 text-center text-sm">
-			Loading...
+			Loading…
 		</p>
 	);
 }

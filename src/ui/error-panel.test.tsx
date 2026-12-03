@@ -140,7 +140,7 @@ test("a retry shows the loading line, and a trigger during it adds no read", asy
 	remote.failCatalog = false;
 	const release = remote.holdCatalog();
 	await user.click(screen.getByRole("button", { name: "Try again" }));
-	expect(screen.getByText("Loading...")).toBeTruthy();
+	expect(screen.getByText("Loading…")).toBeTruthy();
 	focusWindow();
 	setOnLine(true);
 	expect(remote.catalogCalls).toBe(2);
@@ -157,7 +157,7 @@ test("a loaded screen survives a later failed read and nothing reloads", async (
 	focusWindow();
 	setOnLine(true);
 	expect(screen.queryByText(SERVER_MESSAGE)).toBeNull();
-	expect(screen.queryByText("Loading...")).toBeNull();
+	expect(screen.queryByText("Loading…")).toBeNull();
 	expect(remote.catalogCalls).toBe(1);
 	expect(remote.dailiesCalls).toBe(1);
 });
@@ -167,19 +167,19 @@ test("a read held over 10 seconds fails, and its late result is dropped", async 
 	const remote = createFakeRemote();
 	const releaseFirst = remote.holdCatalog();
 	await open("/", remote);
-	expect(await screen.findByText("Loading...")).toBeTruthy();
+	expect(await screen.findByText("Loading…")).toBeTruthy();
 	await act(async () => {
 		await vi.advanceTimersByTimeAsync(READ_TIMEOUT_MS);
 	});
 	expect(await screen.findByText(SERVER_MESSAGE)).toBeTruthy();
 	const releaseSecond = remote.holdCatalog();
 	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-	expect(screen.getByText("Loading...")).toBeTruthy();
+	expect(screen.getByText("Loading…")).toBeTruthy();
 	await act(async () => {
 		releaseFirst();
 		await vi.advanceTimersByTimeAsync(0);
 	});
-	expect(screen.getByText("Loading...")).toBeTruthy();
+	expect(screen.getByText("Loading…")).toBeTruthy();
 	await act(async () => {
 		releaseSecond();
 		await vi.advanceTimersByTimeAsync(0);

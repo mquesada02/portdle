@@ -258,7 +258,8 @@ test("a loading line shows until the read answers", async () => {
 	const persist = createPersist(memoryStore());
 	persist.writeDaily("mixed", UTC_TODAY, wonIn(2, false));
 	await renderDaily({ remote, persist });
-	await screen.findByText("Loading global stats…");
+	const line = await screen.findByText("Loading global stats…");
+	expect(line.closest(".text-center")).toBeTruthy();
 	release();
 	await waitFor(() =>
 		expect(screen.queryByText("Loading global stats…")).toBeNull(),

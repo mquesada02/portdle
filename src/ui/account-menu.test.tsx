@@ -197,7 +197,9 @@ test("while the account loads the menu says so", async () => {
 	const release = remote.holdGetAccount();
 	await renderApp({ remote });
 	await user.click(accountButton());
-	expect(screen.getByText("Loading account.")).toBeTruthy();
+	expect(screen.getByText("Loading account…").className).toContain(
+		"text-center",
+	);
 	await act(async () => release());
 	expect(await screen.findByText("Ada L.")).toBeTruthy();
 });
@@ -224,7 +226,7 @@ test("a redirect error beats loading and a later signed-in result replaces it", 
 	remote.setRedirectError("Denied");
 	const release = remote.holdGetAccount();
 	await renderApp({ remote });
-	expect(screen.queryByText("Loading account.")).toBeNull();
+	expect(screen.queryByText("Loading account…")).toBeNull();
 	expect((await screen.findByRole("alert")).textContent).toBe("Denied");
 	expect(
 		screen.getByRole("button", { name: "Sign in with GitHub" }),

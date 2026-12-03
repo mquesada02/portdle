@@ -231,6 +231,7 @@ test("a loading line shows until the read answers", async () => {
 	await mountBlitz(remote);
 	await openLeaderboards(user);
 	expect((await screen.findByRole("status")).textContent).toBe("Loading…");
+	expect(screen.getByText("Loading…").className).toContain("text-center");
 	release();
 	await screen.findByText("Nobody has played this Leaderboard yet.");
 	expect(screen.getByRole("status").textContent).toBe("");

@@ -183,7 +183,7 @@ async function shootArchiveMove(
 	try {
 		if (reduced) {
 			await link.click();
-			await expect(page.getByRole("status")).toHaveText("Loading...");
+			await expect(page.getByRole("status")).toHaveText("Loading…");
 			await expectEndFrame(page, name);
 			return;
 		}

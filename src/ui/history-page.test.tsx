@@ -279,7 +279,7 @@ test("a failed past-rows read lists no Daily rows when nothing is saved", async 
 	expect(
 		screen.queryByRole("list", { name: "History" })?.children.length ?? 0,
 	).toBe(0);
-	expect(screen.queryByText("Loading...")).toBeNull();
+	expect(screen.queryByText("Loading…")).toBeNull();
 });
 
 test("History lists the saved rows until the past rows arrive, with no loading line", async () => {
@@ -298,7 +298,7 @@ test("History lists the saved rows until the past rows arrive, with no loading l
 	);
 	const list = await screen.findByRole("list", { name: YESTERDAY });
 	expect(list.textContent).toBe("Mixed#2 · Won 3/6");
-	expect(screen.queryByText("Loading...")).toBeNull();
+	expect(screen.queryByText("Loading…")).toBeNull();
 	release();
 	await screen.findByText(new RegExp(dailyOn("mixed", YESTERDAY).name));
 });

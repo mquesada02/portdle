@@ -137,7 +137,7 @@ export function stubViewTransitions() {
 // settled: no screen shows the loading line any more.
 export async function loaded() {
 	await waitFor(() => {
-		expect(screen.queryByText("Loading...")).toBeNull();
+		expect(screen.queryByText("Loading…")).toBeNull();
 	});
 }
 

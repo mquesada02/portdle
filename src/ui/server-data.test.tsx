@@ -75,7 +75,9 @@ test("Blitz's Play tab shows loading, then the error panel, and the Leaderboards
 			history={createMemoryHistory({ initialEntries: ["/portdle/blitz"] })}
 		/>,
 	);
-	expect(await screen.findByText("Loading...")).toBeTruthy();
+	expect((await screen.findByText("Loading…")).className).toContain(
+		"text-center",
+	);
 	release();
 	expect(await screen.findByText(SERVER_MESSAGE)).toBeTruthy();
 	expect(screen.queryByRole("button", { name: "New run" })).toBeNull();

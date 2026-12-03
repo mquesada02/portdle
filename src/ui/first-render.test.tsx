@@ -332,7 +332,7 @@ test.each([
 );
 
 test.each([
-	["with a remote", () => createFakeRemote(), "Loading..."],
+	["with a remote", () => createFakeRemote(), "Loading…"],
 	["with no remote", () => undefined, null],
 ])(
 	"Blitz renders and hydrates its server snapshot %s",
