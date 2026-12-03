@@ -9,11 +9,17 @@ import { seedStorage } from "./seed.ts";
 
 test.use({ timezoneId: "UTC" });
 
+const LAYOUT_PROJECT = "chromium-375-light";
+
 test.beforeEach(({ browserName }, testInfo) => {
+	// Fail, not skip, when the project is renamed: no project would run the test.
+	if (!testInfo.config.projects.some((p) => p.name === LAYOUT_PROJECT)) {
+		throw new Error(`The gate config has no project named ${LAYOUT_PROJECT}.`);
+	}
 	test.skip(
 		browserName !== "chromium" ||
 			isReduced(testInfo) ||
-			testInfo.project.name !== "chromium-375-light",
+			testInfo.project.name !== LAYOUT_PROJECT,
 		"A layout test: one Chromium project, with a viewport per test.",
 	);
 });
@@ -37,12 +43,14 @@ async function headingX(page: Page, name: string): Promise<number> {
 	return x as number;
 }
 
-// The number of distinct x positions of the cards of the first kind group: one
+// The number of distinct x positions of the cards of the Protocols group: one
 // per column. The seeded Codex holds four protocols (gate/seed.ts).
 async function columnCount(page: Page): Promise<number> {
 	await page.goto("/portdle/codex");
 	await expect(page.getByText("Seen 4 /")).toBeVisible();
-	const cards = page.getByRole("list").first().getByRole("listitem");
+	const cards = page
+		.getByRole("list", { name: /^Protocols/ })
+		.getByRole("listitem");
 	await expect(cards.first()).toBeVisible();
 	const positions = new Set<number>();
 	for (const card of await cards.all()) {
