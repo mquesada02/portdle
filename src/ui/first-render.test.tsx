@@ -10,12 +10,8 @@ import { createAppRouter } from "../router";
 import { createSync } from "../sync/sync";
 import { saveDaily } from "../test/dailies";
 import { createFakeRemote } from "../test/fake-remote";
-import {
-	loaded,
-	memoryStore,
-	SERVER_MESSAGE,
-	stubMatchMedia,
-} from "../test/helpers";
+import { loaded, memoryStore, stubMatchMedia } from "../test/helpers";
+import { SERVER_MESSAGE } from "../test/ui-helpers";
 import { appTree } from "./app";
 import { createServerStore } from "./server-store";
 

@@ -20,11 +20,10 @@ import {
 } from "../test/fake-remote";
 import {
 	memoryStore,
-	OFFLINE_MESSAGE,
-	SERVER_MESSAGE,
 	stubMatchMedia,
 	stubViewTransitions,
 } from "../test/helpers";
+import { OFFLINE_MESSAGE, SERVER_MESSAGE } from "../test/ui-helpers";
 import { App } from "./app";
 
 const SIGNED_IN: AccountState = {

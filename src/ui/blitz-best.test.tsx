@@ -4,7 +4,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import { createPersist } from "../persist/storage";
 import { currentEntry, missThree } from "../test/blitz";
 import { padToAnswer } from "../test/dailies";
-import { memoryStore, portDigits, renderBlitz } from "../test/helpers";
+import { memoryStore, portDigits } from "../test/helpers";
+import { renderBlitz } from "../test/ui-helpers";
 
 afterEach(() => {
 	vi.restoreAllMocks();
