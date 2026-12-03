@@ -8,12 +8,8 @@ import { createPersist } from "../persist/storage";
 import type { Catalog } from "../remote/remote";
 import { UTC_TODAY } from "../test/dailies";
 import { createFakeRemote, type FakeRemote } from "../test/fake-remote";
-import {
-	loaded,
-	memoryStore,
-	SERVER_MESSAGE,
-	stubMatchMedia,
-} from "../test/helpers";
+import { loaded, memoryStore, stubMatchMedia } from "../test/helpers";
+import { SERVER_MESSAGE } from "../test/ui-helpers";
 import { App } from "./app";
 
 afterEach(cleanup);

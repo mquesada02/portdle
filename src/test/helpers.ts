@@ -1,10 +1,6 @@
-import { createMemoryHistory } from "@tanstack/react-router";
-import { render, screen, waitFor, within } from "@testing-library/react";
-import { createElement } from "react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { expect } from "vitest";
-import { createPersist, type KeyValueStore } from "../persist/storage";
-import { App } from "../ui/app";
-import { createFakeRemote, type FakeRemote } from "./fake-remote";
+import type { KeyValueStore } from "../persist/storage";
 
 export function memoryStore(
 	data: Map<string, string> = new Map(),
@@ -141,34 +137,6 @@ export async function loaded() {
 	});
 }
 
-// Renders the App at the Blitz address with How to play already seen, waits
-// for the shell and the server reads, and returns the persist store.
-export async function renderBlitz(
-	options: {
-		persist?: ReturnType<typeof createPersist>;
-		remote?: FakeRemote;
-		reducedMotion?: boolean;
-		random?: () => number;
-	} = {},
-) {
-	stubMatchMedia(false, options.reducedMotion ?? false);
-	const persist = options.persist ?? createPersist(memoryStore());
-	persist.writeHowToSeen();
-	render(
-		createElement(App, {
-			persist,
-			remote: options.remote ?? createFakeRemote(),
-			history: createMemoryHistory({ initialEntries: ["/portdle/blitz"] }),
-			random: options.random,
-		}),
-	);
-	await screen.findByRole("navigation", { name: "Main" });
-	await loaded();
-	return persist;
-}
-
 // Lets every pending promise step and zero-delay timer run.
 export const flush = () =>
 	new Promise<void>((resolve) => setTimeout(resolve, 0));
-
-export { OFFLINE_MESSAGE, SERVER_MESSAGE } from "../ui/server-data";

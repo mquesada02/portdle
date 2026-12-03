@@ -14,12 +14,8 @@ import type { CatalogEntry } from "../engine/types";
 import { createPersist } from "../persist/storage";
 import { dailyOn, fixtureCatalog, UTC_TODAY } from "../test/dailies";
 import { createFakeRemote, type FakeRemote } from "../test/fake-remote";
-import {
-	memoryStore,
-	OFFLINE_MESSAGE,
-	SERVER_MESSAGE,
-	stubMatchMedia,
-} from "../test/helpers";
+import { memoryStore, stubMatchMedia } from "../test/helpers";
+import { OFFLINE_MESSAGE, SERVER_MESSAGE } from "../test/ui-helpers";
 import { App } from "./app";
 import { READ_TIMEOUT_MS } from "./server-store";
 
