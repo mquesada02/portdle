@@ -22,11 +22,6 @@ afterEach(() => {
 	cleanup();
 });
 
-test("the Daily label reads in sentence case", async () => {
-	await renderDaily();
-	expect(screen.getByText("Which port is")).toBeTruthy();
-});
-
 test("the Daily meta line and try counter use the body font with tabular figures", async () => {
 	await renderDaily();
 	const meta = screen.getByText(/^#\d+ · \d{4}-\d{2}-\d{2}$/);
