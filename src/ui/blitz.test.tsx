@@ -22,10 +22,10 @@ import { createFakeRemote } from "../test/fake-remote";
 import {
 	memoryStore,
 	portDigits,
-	renderBlitz,
 	stubMatchMedia,
 	stubViewTransitions,
 } from "../test/helpers";
+import { renderBlitz } from "../test/ui-helpers";
 import { App } from "./app";
 
 afterEach(() => {
