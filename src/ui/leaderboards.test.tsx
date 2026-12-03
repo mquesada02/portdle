@@ -665,6 +665,7 @@ test("a run that ends moves the address to that run's settings and keeps the end
 	await user.click(screen.getByRole("button", { name: "New run" }));
 	await user.click(screen.getByRole("radio", { name: "Applications" }));
 	await user.click(screen.getByRole("button", { name: "Start" }));
+	const length = history.length;
 	await loseByLives(user);
 	await waitFor(() =>
 		expect(new URLSearchParams(history.location.search).get("category")).toBe(
@@ -674,6 +675,7 @@ test("a run that ends moves the address to that run's settings and keeps the end
 	expect(new URLSearchParams(history.location.search).get("window")).toBe(
 		"weekly",
 	);
+	expect(history.length).toBe(length);
 	expect(screen.getByRole("button", { name: "Play again" })).toBeTruthy();
 });
 
@@ -706,3 +708,27 @@ test("the summary line shows the board and opens and closes the filters", async 
 	await user.click(summary);
 	expect(summary.getAttribute("aria-expanded")).toBe("false");
 });
+
+test.each([
+	["Enter", "{Enter}"],
+	["Space", " "],
+])(
+	"the %s key opens and closes the summary line's filters",
+	async (_name, key) => {
+		const user = userEvent.setup();
+		await mountBlitz(
+			createFakeRemote(),
+			undefined,
+			addressAt("/portdle/blitz?tab=leaderboards"),
+		);
+		const summary = screen.getByRole("button", {
+			name: "All-time · Mixed · Default · Sprint (1m)",
+		});
+		summary.focus();
+		expect(summary.getAttribute("aria-expanded")).toBe("false");
+		await user.keyboard(key);
+		expect(summary.getAttribute("aria-expanded")).toBe("true");
+		await user.keyboard(key);
+		expect(summary.getAttribute("aria-expanded")).toBe("false");
+	},
+);
