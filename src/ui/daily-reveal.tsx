@@ -24,7 +24,7 @@ export function transportLabel(transport: CatalogEntry["transport"]): string {
 
 function Badge({ children }: { children: string }) {
 	return (
-		<span className="inline-flex items-center rounded-full border border-zinc-300 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+		<span className="inline-flex items-center rounded-full border border-zinc-300 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
 			{children}
 		</span>
 	);
@@ -153,7 +153,7 @@ export function DailyReveal({
 				className="animate-draw h-px w-full bg-zinc-300 dark:bg-zinc-700"
 			/>
 			<div className="animate-rise pt-6">
-				<p className="text-xs font-medium uppercase tracking-[0.2em] text-zinc-500">
+				<p className="text-xs font-medium text-zinc-500">
 					{won ? "Solved" : "The answer was"}
 				</p>
 				<p className="mt-2 font-mono text-5xl font-bold tabular-nums">
@@ -167,38 +167,30 @@ export function DailyReveal({
 				</p>
 				<dl className="mt-8 grid grid-cols-4 gap-2">
 					<div>
-						<dt className="text-[11px] uppercase tracking-wide text-zinc-500">
-							Played
-						</dt>
+						<dt className="text-xs text-zinc-500">Played</dt>
 						<dd className="text-2xl font-bold tabular-nums">{stats.played}</dd>
 					</div>
 					<div>
-						<dt className="text-[11px] uppercase tracking-wide text-zinc-500">
-							Win %
-						</dt>
+						<dt className="text-xs text-zinc-500">Win %</dt>
 						<dd className="text-2xl font-bold tabular-nums">
 							{Math.round(winPercent(stats) * 100)}
 						</dd>
 					</div>
 					<div>
-						<dt className="text-[11px] uppercase tracking-wide text-zinc-500">
-							Streak
-						</dt>
+						<dt className="text-xs text-zinc-500">Streak</dt>
 						<dd className="text-2xl font-bold tabular-nums">
 							{stats.currentStreak}
 						</dd>
 					</div>
 					<div>
-						<dt className="text-[11px] uppercase tracking-wide text-zinc-500">
-							Best streak
-						</dt>
+						<dt className="text-xs text-zinc-500">Best streak</dt>
 						<dd className="text-2xl font-bold tabular-nums">
 							{stats.bestStreak}
 						</dd>
 					</div>
 				</dl>
 				<div className="mt-6 text-left">
-					<p className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">
+					<p className="mb-2 text-xs font-medium text-zinc-500">
 						Guess distribution
 					</p>
 					<Histogram stats={stats} highlight={highlight} />

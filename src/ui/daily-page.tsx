@@ -488,10 +488,10 @@ export function DailyBoard({
 			{top}
 			<div className="[view-transition-name:switcher-content]">
 				<header className="mt-8 text-center">
-					<p className="font-mono text-xs text-zinc-500">
+					<p className="text-xs tabular-nums text-zinc-500">
 						#{puzzleNumber(date)} · {date}
 					</p>
-					<p className="mt-2 text-xs font-medium uppercase tracking-[0.2em] text-zinc-500">
+					<p className="mt-2 text-xs font-medium text-zinc-500">
 						Which port is
 					</p>
 					<h1 className="mt-1 text-3xl font-bold tracking-tight">
@@ -499,7 +499,7 @@ export function DailyBoard({
 					</h1>
 				</header>
 				<ProgressNotice show={saveWarning} />
-				<div className="mt-6 flex justify-end font-mono text-xs text-zinc-500">
+				<div className="mt-6 flex justify-end text-xs tabular-nums text-zinc-500">
 					{board?.guesses.length ?? 0} / 6
 				</div>
 				<div className="mt-2 space-y-2">

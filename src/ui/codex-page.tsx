@@ -158,7 +158,7 @@ function SeenCard({
 					<span className="block font-mono text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
 						{entry.port}
 					</span>{" "}
-					<span className="inline-flex items-center rounded-full border border-zinc-300 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+					<span className="inline-flex items-center rounded-full border border-zinc-300 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
 						{transportLabel(entry.transport)}
 					</span>{" "}
 					<span className={`text-xs font-semibold ${STATE_TEXT[status]}`}>
