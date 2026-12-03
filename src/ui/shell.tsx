@@ -131,7 +131,7 @@ export function Shell() {
 				: undefined;
 		},
 	});
-	const onPage = routeId !== undefined;
+	const isKnownPage = routeId !== undefined;
 	useEffect(() => {
 		syncHead(routeId ? HEAD[routeId] : undefined);
 	}, [routeId]);
@@ -186,7 +186,7 @@ export function Shell() {
 						className="fixed inset-x-0 bottom-0 z-10 grid h-(--tab-bar-height) grid-cols-4 border-t border-zinc-200 bg-zinc-50 pb-[env(safe-area-inset-bottom)] [view-transition-name:shell-nav] md:static md:h-auto md:flex md:gap-1 md:border-0 md:bg-transparent md:pb-0 dark:border-zinc-800 dark:bg-zinc-950"
 					>
 						{NAV.map((item) => {
-							const isActive = onPage && onScreen(item, pathname);
+							const isActive = isKnownPage && onScreen(item, pathname);
 							return (
 								<Link
 									key={item.to}
