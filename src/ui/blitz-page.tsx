@@ -35,6 +35,7 @@ import { DigitSlots, type DigitSlotsHandle } from "./digit-slots";
 import { defaultGuessMessage, invertedGuessMessage } from "./guess-copy";
 import { type LeaderboardPicker, Leaderboards } from "./leaderboards";
 import { ProgressNotice } from "./notice";
+import { PageHeading } from "./page-heading";
 import { usePullCount } from "./pulled";
 import { RoundLog } from "./round-log";
 import { LoadStatus, useServerData } from "./server-data";
@@ -899,7 +900,7 @@ export function BlitzPage() {
 		return (
 			<>
 				<main className="mx-auto w-full max-w-md px-4 pb-6 sm:max-w-lg">
-					<h1 className="text-2xl font-bold tracking-tight">Blitz</h1>
+					<PageHeading>Blitz</PageHeading>
 					<ProgressNotice show={saveWarning} />
 					{backend ? (
 						<>
@@ -949,7 +950,7 @@ export function BlitzPage() {
 			best === undefined ? run.score : Math.max(best.score, run.score);
 		return (
 			<main className="mx-auto w-full max-w-md px-4 pb-6 text-center sm:max-w-lg">
-				<h1 className="text-2xl font-bold tracking-tight">Blitz</h1>
+				<PageHeading>Blitz</PageHeading>
 				<ProgressNotice show={saveWarning} />
 				<p className="mt-6 text-lg font-medium text-zinc-700 dark:text-zinc-300">
 					{ended === "timeout" ? "Time's up" : "Out of lives"}
@@ -992,7 +993,7 @@ export function BlitzPage() {
 	if (!puzzle) {
 		return (
 			<main>
-				<h1 className="text-2xl font-bold tracking-tight">Blitz</h1>
+				<PageHeading>Blitz</PageHeading>
 			</main>
 		);
 	}
