@@ -21,6 +21,7 @@ import { parseBoardSearch } from "./ui/board-url";
 import { CodexPage } from "./ui/codex-page";
 import { DailyPage, ROUTE_FOR } from "./ui/daily-page";
 import { HISTORY_SEGMENTS, HistoryPage } from "./ui/history-page";
+import { NotFoundPage } from "./ui/not-found-page";
 import type { ServerStore } from "./ui/server-store";
 import { Shell } from "./ui/shell";
 
@@ -53,6 +54,7 @@ export type RouterContext = {
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
 	component: Shell,
+	notFoundComponent: NotFoundPage,
 });
 
 const mixedRoute = createRoute({
