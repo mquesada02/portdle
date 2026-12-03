@@ -1,7 +1,7 @@
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
-import { renderBlitz } from "../test/helpers";
+import { renderBlitz } from "../test/ui-helpers";
 
 // The real started state, with a current puzzle that is not in the catalog.
 vi.mock("../engine/blitz", async (importOriginal) => {
