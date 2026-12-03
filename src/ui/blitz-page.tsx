@@ -270,9 +270,10 @@ function LastRun({ run }: { run: BlitzRun | undefined }) {
 							mode={run.mode}
 						/>
 					</span>
+					{/* biome-ignore format: the text nodes of this line decide its pixels in the gate frames */}
 					<p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
-						{endLabel(run.ended)} · {localDate(run.endedAt)}{" "}
-						{localTime(run.endedAt)}
+						{endLabel(run.ended)} ·{" "}
+						{localDate(run.endedAt)} {localTime(run.endedAt)}
 					</p>
 				</div>
 				<p className="text-3xl font-bold tabular-nums">Score {run.score}</p>
