@@ -43,10 +43,16 @@ const PROVIDERS = [
 	["github", "GitHub"],
 ] as const satisfies readonly (readonly [Provider, string])[];
 
+const SIGN_IN_REASON =
+	"Sign in to sync your progress across devices and to post your Blitz scores on the public Leaderboards.";
+
 const PENCIL = "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4";
 
 const MENU_BUTTON =
-	"w-full rounded-full border border-zinc-300 px-4 py-2 text-sm font-semibold hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800";
+	"w-full rounded-lg border border-zinc-300 px-4 py-2 text-sm font-semibold hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800";
+
+const SAVE_BUTTON =
+	"w-full rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900";
 
 export function AccountMenu({
 	persist,
@@ -359,18 +365,32 @@ export function AccountMenu({
 						{view.kind === "loading" && (
 							<p className="text-sm">Loading account.</p>
 						)}
-						{view.kind === "signedOut" &&
-							PROVIDERS.map(([provider, label]) => (
-								<button
-									key={provider}
-									type="button"
-									disabled={busy}
-									onClick={() => signIn(provider)}
-									className={MENU_BUTTON}
-								>
-									Sign in with {label}
-								</button>
-							))}
+						{view.kind === "signedOut" && (
+							<>
+								<p className="text-xs text-zinc-500 dark:text-zinc-400">
+									{SIGN_IN_REASON}{" "}
+									<a
+										href={`${import.meta.env.BASE_URL}privacy.html`}
+										target="_blank"
+										rel="noopener"
+										className="underline"
+									>
+										Privacy
+									</a>
+								</p>
+								{PROVIDERS.map(([provider, label]) => (
+									<button
+										key={provider}
+										type="button"
+										disabled={busy}
+										onClick={() => signIn(provider)}
+										className={MENU_BUTTON}
+									>
+										Sign in with {label}
+									</button>
+								))}
+							</>
+						)}
 						{view.kind === "signedIn" && (
 							<>
 								{editing === null ? (
@@ -386,7 +406,7 @@ export function AccountMenu({
 												setError(null);
 												setEditing(view.displayName);
 											}}
-											className="rounded-full p-1 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-800"
+											className="rounded-lg p-1 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-800"
 										>
 											<svg
 												aria-hidden="true"
@@ -424,7 +444,7 @@ export function AccountMenu({
 											<button
 												type="submit"
 												disabled={busy || nameError !== null}
-												className={MENU_BUTTON}
+												className={SAVE_BUTTON}
 											>
 												Save
 											</button>
@@ -439,20 +459,23 @@ export function AccountMenu({
 										</div>
 									</form>
 								)}
-								{signOutButton}
-								<button
-									type="button"
-									disabled={busy}
-									onClick={() => {
-										setOpen(false);
-										setEditing(null);
-										setError(null);
-										setDeleteOpen(true);
-									}}
-									className={MENU_BUTTON}
-								>
-									Delete account
-								</button>
+								{editing === null && (
+									<>
+										{signOutButton}
+										<button
+											type="button"
+											disabled={busy}
+											onClick={() => {
+												setOpen(false);
+												setError(null);
+												setDeleteOpen(true);
+											}}
+											className={MENU_BUTTON}
+										>
+											Delete account
+										</button>
+									</>
+								)}
 							</>
 						)}
 						{view.kind === "loadFailed" && signOutButton}

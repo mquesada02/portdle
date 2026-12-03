@@ -9,6 +9,7 @@ import {
 } from "../remote/remote";
 import type { Sync } from "../sync/sync";
 import { CATEGORIES, MODES, ORIENTATIONS, Pill } from "./blitz-choices";
+import { ErrorPanel } from "./server-data";
 
 const WINDOWS: Array<{ value: LeaderboardWindow; label: string }> = [
 	{ value: "allTime", label: "All-time" },
@@ -143,9 +144,12 @@ export function Leaderboards({
 }) {
 	const { window: windowKey, category, orientation, mode } = picker;
 	const [result, setResult] = useState<Result>({ status: "loading" });
+	// Try again bumps it, which reloads the current Leaderboard.
+	const [attempt, setAttempt] = useState(0);
 	// Opening the panel pushes pending changes once; every read waits for it.
 	const synced = useRef<Promise<void> | null>(null);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` is only a retrigger; the effect body does not read it.
 	useEffect(() => {
 		let current = true;
 		setResult({ status: "loading" });
@@ -174,7 +178,7 @@ export function Leaderboards({
 		return () => {
 			current = false;
 		};
-	}, [remote, sync, windowKey, category, orientation, mode]);
+	}, [remote, sync, windowKey, category, orientation, mode, attempt]);
 
 	return (
 		<div>
@@ -218,9 +222,7 @@ export function Leaderboards({
 				) : null}
 			</div>
 			{result.status === "error" ? (
-				<p role="alert" className="mt-4 text-sm">
-					Could not load this Leaderboard.
-				</p>
+				<ErrorPanel onRetry={() => setAttempt((count) => count + 1)} />
 			) : null}
 			{result.status === "ready" ? <RankedList page={result.page} /> : null}
 		</div>

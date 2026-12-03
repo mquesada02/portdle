@@ -75,6 +75,33 @@ test("signed out, the menu lists Google above GitHub and each starts its sign-in
 	expect(remote.signInCalls).toEqual(["google", "github"]);
 });
 
+test("signed out, the menu says what signing in gives, with a Privacy link", async () => {
+	const user = userEvent.setup();
+	await renderApp({ remote: createFakeRemote() });
+	await user.click(accountButton());
+	const line = await screen.findByText(
+		"Sign in to sync your progress across devices and to post your Blitz scores on the public Leaderboards.",
+	);
+	const link = within(line).getByRole("link", { name: "Privacy" });
+	expect(link.getAttribute("href")).toBe(
+		`${import.meta.env.BASE_URL}privacy.html`,
+	);
+	const buttons = screen.getAllByRole("button", { name: /^Sign in with/ });
+	expect(
+		line.compareDocumentPosition(buttons[0] as HTMLElement) &
+			Node.DOCUMENT_POSITION_FOLLOWING,
+	).toBeTruthy();
+});
+
+test("signed in, the menu shows neither the sign-in line nor the Privacy link", async () => {
+	const user = userEvent.setup();
+	await renderApp({ remote: createFakeRemote(SIGNED_IN) });
+	await user.click(accountButton());
+	expect(await screen.findByText("Ada L.")).toBeTruthy();
+	expect(screen.queryByText(/^Sign in to sync your progress/)).toBeNull();
+	expect(screen.queryByRole("link", { name: "Privacy" })).toBeNull();
+});
+
 test("a failed sign-in start shows one error line and the buttons work again", async () => {
 	const user = userEvent.setup();
 	const remote = createFakeRemote();
@@ -439,21 +466,30 @@ test("a failed Save keeps focus in the field with the alert, each time", async (
 	expect(document.activeElement).toBe(pencil());
 });
 
-test("a failed sign-out mid-edit does not move focus into the field", async () => {
+test("the name editor hides Sign out and Delete account until the edit ends", async () => {
 	const user = userEvent.setup();
 	const remote = createFakeRemote(SIGNED_IN);
-	remote.failSignOut = true;
 	await renderApp({ remote });
-	await openRename(user);
-	const signOut = screen.getByRole("button", { name: "Sign out" });
-	await user.click(signOut);
-	expect((await screen.findByRole("alert")).textContent).toBe(
-		"Could not sign out. Try again.",
-	);
-	expect(document.activeElement).toBe(signOut);
-	expect(document.activeElement).not.toBe(
-		screen.getByRole("textbox", { name: "Display name" }),
-	);
+	const actions = ["Sign out", "Delete account"];
+	const present = (name: string) =>
+		screen.queryByRole("button", { name }) !== null;
+
+	const field = await openRename(user);
+	for (const name of actions) expect(present(name)).toBe(false);
+	expect(document.activeElement).toBe(field);
+	await user.click(screen.getByRole("button", { name: "Cancel" }));
+	for (const name of actions) expect(present(name)).toBe(true);
+
+	await user.click(pencil());
+	for (const name of actions) expect(present(name)).toBe(false);
+	await user.keyboard("{Escape}");
+	for (const name of actions) expect(present(name)).toBe(true);
+
+	await user.click(pencil());
+	await user.type(screen.getByRole("textbox", { name: "Display name" }), "1");
+	await user.click(screen.getByRole("button", { name: "Save" }));
+	expect(await screen.findByText("Ada L.1")).toBeTruthy();
+	for (const name of actions) expect(present(name)).toBe(true);
 });
 
 test("Escape during a pending save changes nothing, then the result focuses the pencil", async () => {
@@ -486,11 +522,10 @@ test("a pending save disables the buttons and keeps the menu open", async () => 
 				.disabled,
 		).toBe(true),
 	);
-	for (const name of ["Save", "Sign out"]) {
-		expect(
-			(screen.getByRole("button", { name }) as HTMLButtonElement).disabled,
-		).toBe(true);
-	}
+	expect(
+		(screen.getByRole("button", { name: "Save" }) as HTMLButtonElement)
+			.disabled,
+	).toBe(true);
 	await user.keyboard("{Escape}");
 	await user.click(document.body);
 	expect(screen.getByRole("textbox", { name: "Display name" })).toBeTruthy();

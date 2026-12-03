@@ -66,7 +66,7 @@ export function HowTo({
 					<button
 						type="button"
 						onClick={onDismiss}
-						className="rounded-full bg-zinc-900 px-5 py-2 text-sm font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900"
+						className="rounded-lg bg-zinc-900 px-5 py-2 text-sm font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900"
 					>
 						Got it
 					</button>
