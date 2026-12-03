@@ -82,9 +82,7 @@ test("signed out, the menu says what signing in gives, with a Privacy link", asy
 	const line = await screen.findByText(
 		"Sign in to sync your progress across devices and to post your Blitz scores on the public Leaderboards.",
 	);
-	const link = within(line.parentElement as HTMLElement).getByRole("link", {
-		name: "Privacy",
-	});
+	const link = within(line).getByRole("link", { name: "Privacy" });
 	expect(link.getAttribute("href")).toBe(
 		`${import.meta.env.BASE_URL}privacy.html`,
 	);

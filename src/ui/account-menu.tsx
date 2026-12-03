@@ -368,7 +368,7 @@ export function AccountMenu({
 						{view.kind === "signedOut" && (
 							<>
 								<p className="text-xs text-zinc-500 dark:text-zinc-400">
-									<span>{SIGN_IN_REASON}</span>{" "}
+									{SIGN_IN_REASON}{" "}
 									<a
 										href={`${import.meta.env.BASE_URL}privacy.html`}
 										target="_blank"
