@@ -70,7 +70,7 @@ function formatTime(seconds: number): string {
 
 // The end reason text. The last-run summary, the end card and its
 // announcement all use it, so they cannot disagree.
-function endLabel(ended: "lives" | "timeout"): string {
+function endLabel(ended: BlitzRun["ended"]): string {
 	return ended === "timeout" ? "Time's up" : "Out of lives";
 }
 
