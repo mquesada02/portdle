@@ -49,37 +49,24 @@ function isLastColumn(index: number, columnCount: number): boolean {
 	return index % columnCount === columnCount - 1;
 }
 
-function columnCountFor(mdMatches: boolean, smMatches: boolean): number {
-	if (mdMatches) {
-		return 4;
-	}
-	if (smMatches) {
-		return 3;
-	}
-	return 2;
+function columnCountFor(smMatches: boolean): number {
+	return smMatches ? 3 : 2;
 }
 
 function useColumnCount(): number {
 	// The first render uses the CSS base of two columns, the same for every
 	// viewport; the real count applies after it.
 	const [count, setCount] = useAfterFirstRender(
-		() =>
-			columnCountFor(
-				window.matchMedia("(min-width: 768px)").matches,
-				window.matchMedia("(min-width: 640px)").matches,
-			),
+		() => columnCountFor(window.matchMedia("(min-width: 640px)").matches),
 		2,
 	);
 	useEffect(() => {
-		const md = window.matchMedia("(min-width: 768px)");
 		const sm = window.matchMedia("(min-width: 640px)");
 		function update() {
-			setCount(columnCountFor(md.matches, sm.matches));
+			setCount(columnCountFor(sm.matches));
 		}
-		md.addEventListener("change", update);
 		sm.addEventListener("change", update);
 		return () => {
-			md.removeEventListener("change", update);
 			sm.removeEventListener("change", update);
 		};
 	}, [setCount]);
@@ -205,7 +192,7 @@ export function CodexPage() {
 	const { catalog } = useServerData();
 	if (catalog.status !== "ready") {
 		return (
-			<main className="mx-auto w-full max-w-3xl px-4 pb-6">
+			<main className="mx-auto w-full max-w-md px-4 pb-6 sm:max-w-lg">
 				<PageHeading>Codex</PageHeading>
 				<LoadStatus state={catalog.status} />
 			</main>
@@ -290,7 +277,7 @@ function CodexScreen({
 	const total = kindTotal.protocol + kindTotal.application;
 
 	return (
-		<main className="mx-auto w-full max-w-3xl px-4 pb-6">
+		<main className="mx-auto w-full max-w-md px-4 pb-6 sm:max-w-lg">
 			<PageHeading>Codex</PageHeading>
 			<ProgressNotice show={saveWarning} />
 			<p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
@@ -311,7 +298,7 @@ function CodexScreen({
 							</h2>
 							<ul
 								aria-labelledby={headingId}
-								className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"
+								className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3"
 							>
 								{group.cards.map((card, index) => (
 									<li key={card.entry.id} className="grid">
