@@ -8,7 +8,7 @@ import type { Mark } from "../engine/marks";
 // both themes (their saturated colors already read clearly on light and
 // dark surfaces); absent, closer to gray, needs a dark: shade to stay
 // legible against both.
-export const MARK_BACKGROUND: Record<Mark, string> = {
+const MARK_BACKGROUND: Record<Mark, string> = {
 	placed: "bg-emerald-500 text-zinc-900",
 	present: "bg-yellow-500 text-zinc-900",
 	absent: "bg-zinc-500 text-white dark:bg-zinc-600",
