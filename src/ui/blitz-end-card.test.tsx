@@ -1,45 +1,17 @@
-import { createMemoryHistory } from "@tanstack/react-router";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 import type { CatalogEntry } from "../engine/types";
 import { createPersist } from "../persist/storage";
 import { catalog, currentEntry } from "../test/blitz";
 import { padToAnswer } from "../test/dailies";
-import { createFakeRemote, type FakeRemote } from "../test/fake-remote";
-import {
-	loaded,
-	memoryStore,
-	portDigits,
-	stubMatchMedia,
-} from "../test/helpers";
-import { App } from "./app";
+import { createFakeRemote } from "../test/fake-remote";
+import { memoryStore, portDigits, renderBlitz } from "../test/helpers";
 
 type User = ReturnType<typeof userEvent.setup>;
 
 const NOT_IN_CATALOG = "Not in this catalog.";
 const BEST_KEY = "mixed|default|sprint";
-
-async function renderBlitz(
-	options: {
-		persist?: ReturnType<typeof createPersist>;
-		remote?: FakeRemote;
-	} = {},
-) {
-	stubMatchMedia();
-	const persist = options.persist ?? createPersist(memoryStore());
-	persist.writeHowToSeen();
-	render(
-		<App
-			persist={persist}
-			remote={options.remote ?? createFakeRemote()}
-			history={createMemoryHistory({ initialEntries: ["/portdle/blitz"] })}
-		/>,
-	);
-	await screen.findByRole("navigation", { name: "Main" });
-	await loaded();
-	return persist;
-}
 
 afterEach(() => {
 	cleanup();

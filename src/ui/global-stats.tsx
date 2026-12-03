@@ -2,6 +2,7 @@ import { useRouteContext } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { DailyCategory, DailyPersist } from "../engine/types";
 import type { DailyGlobalStats } from "../remote/remote";
+import { ErrorPanel } from "./server-data";
 
 type Result =
 	| { status: "loading" }
@@ -115,7 +116,10 @@ export function GlobalStats({
 	const remote = backend?.remote;
 	const sync = backend?.sync;
 	const [result, setResult] = useState<Result>({ status: "loading" });
+	// Try again bumps it, which reloads the global stats of this Daily.
+	const [attempt, setAttempt] = useState(0);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` is only a retrigger; the effect body does not read it.
 	useEffect(() => {
 		if (!remote || !sync) {
 			return;
@@ -143,7 +147,7 @@ export function GlobalStats({
 			current = false;
 			controller.abort();
 		};
-	}, [remote, sync, category, date]);
+	}, [remote, sync, category, date, attempt]);
 
 	if (!remote) {
 		return null;
@@ -164,9 +168,7 @@ export function GlobalStats({
 				) : null}
 			</div>
 			{result.status === "error" ? (
-				<p role="alert" className="mt-4 text-sm">
-					Could not load the global stats.
-				</p>
+				<ErrorPanel compact onRetry={() => setAttempt((count) => count + 1)} />
 			) : null}
 			{result.status === "ready" ? (
 				<Totals stats={result.stats} board={board} />

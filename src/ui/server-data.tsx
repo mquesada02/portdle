@@ -30,8 +30,16 @@ export const OFFLINE_MESSAGE =
 	"You're offline. Portdle needs a connection to load puzzles.";
 
 // The shared panel a screen shows in place of its content when the catalog or
-// the current Dailies could not load. The message follows the connection.
-export function ErrorPanel({ onRetry }: { onRetry?: () => void }) {
+// the current Dailies could not load, or a section shows when its own read
+// failed (Leaderboards, global stats). The message follows the connection.
+export function ErrorPanel({
+	onRetry,
+	compact = false,
+}: {
+	onRetry?: () => void;
+	// Less vertical padding, for a panel inside a section instead of a screen.
+	compact?: boolean;
+}) {
 	const { serverStore } = useRouteContext({ from: "__root__" });
 	// The server render and hydration assume online; the client reads the
 	// connection right after.
@@ -41,7 +49,10 @@ export function ErrorPanel({ onRetry }: { onRetry?: () => void }) {
 		() => true,
 	);
 	return (
-		<div role="status" className="py-16 text-center text-sm">
+		<div
+			role="status"
+			className={`${compact ? "py-4" : "py-16"} text-center text-sm`}
+		>
 			<p>{online ? SERVER_MESSAGE : OFFLINE_MESSAGE}</p>
 			<button
 				type="button"

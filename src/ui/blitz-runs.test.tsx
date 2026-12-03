@@ -1,30 +1,10 @@
-import { createMemoryHistory } from "@tanstack/react-router";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "vitest";
 import type { BlitzRun } from "../engine/types";
 import { createPersist } from "../persist/storage";
 import { missThree } from "../test/blitz";
-import { createFakeRemote } from "../test/fake-remote";
-import { loaded, memoryStore, stubMatchMedia } from "../test/helpers";
-import { App } from "./app";
-
-async function renderBlitz(
-	options: { persist?: ReturnType<typeof createPersist> } = {},
-) {
-	stubMatchMedia();
-	const persist = options.persist ?? createPersist(memoryStore());
-	persist.writeHowToSeen();
-	const history = createMemoryHistory({
-		initialEntries: ["/portdle/blitz"],
-	});
-	render(
-		<App persist={persist} remote={createFakeRemote()} history={history} />,
-	);
-	await screen.findByRole("navigation", { name: "Main" });
-	await loaded();
-	return persist;
-}
+import { memoryStore, renderBlitz } from "../test/helpers";
 
 afterEach(() => {
 	cleanup();
