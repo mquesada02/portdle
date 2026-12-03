@@ -82,7 +82,7 @@ function MoonIcon() {
 }
 
 const ICON_BUTTON =
-	"rounded-full p-2 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-800";
+	"rounded-lg p-2 text-zinc-600 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-800";
 
 // "auto": the How-to opened by itself for a new player; "button": the player
 // opened it.
