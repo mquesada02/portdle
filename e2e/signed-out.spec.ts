@@ -105,9 +105,11 @@ test("an unknown path shows the not-found screen and no other route's frame", as
 	const response = await page.goto("/portdle/nowhere");
 	expect(response?.status()).toBe(404);
 	await dismissHowTo(page);
-	await expect(page.getByText("Not Found")).toBeVisible();
+	await expect(
+		page.getByRole("heading", { level: 1, name: "Page not found" }),
+	).toBeVisible();
 	await expect(page).toHaveTitle("Portdle");
-	await expect(page.getByRole("heading")).toHaveCount(0);
+	await expect(page.getByRole("heading")).toHaveCount(1);
 });
 
 test("an Archive late play appears in History", async ({ page }) => {
