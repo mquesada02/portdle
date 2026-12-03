@@ -20,39 +20,13 @@ import {
 } from "../test/dailies";
 import { createFakeRemote } from "../test/fake-remote";
 import {
-	loaded,
 	memoryStore,
 	portDigits,
+	renderBlitz,
 	stubMatchMedia,
 	stubViewTransitions,
 } from "../test/helpers";
 import { App } from "./app";
-
-async function renderBlitz(
-	options: {
-		persist?: ReturnType<typeof createPersist>;
-		reducedMotion?: boolean;
-		random?: () => number;
-	} = {},
-) {
-	stubMatchMedia(false, options.reducedMotion ?? false);
-	const persist = options.persist ?? createPersist(memoryStore());
-	persist.writeHowToSeen();
-	const history = createMemoryHistory({
-		initialEntries: ["/portdle/blitz"],
-	});
-	render(
-		<App
-			persist={persist}
-			remote={createFakeRemote()}
-			history={history}
-			random={options.random}
-		/>,
-	);
-	await screen.findByRole("navigation", { name: "Main" });
-	await loaded();
-	return persist;
-}
 
 afterEach(() => {
 	cleanup();
