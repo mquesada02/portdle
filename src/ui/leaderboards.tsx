@@ -8,14 +8,15 @@ import {
 	type Remote,
 } from "../remote/remote";
 import type { Sync } from "../sync/sync";
-import { CATEGORIES, MODES, ORIENTATIONS, Pill } from "./blitz-choices";
+import {
+	CATEGORIES,
+	MODES,
+	ORIENTATIONS,
+	Pill,
+	WINDOWS,
+} from "./blitz-choices";
 import { ErrorPanel } from "./server-data";
 
-const WINDOWS: Array<{ value: LeaderboardWindow; label: string }> = [
-	{ value: "allTime", label: "All-time" },
-	{ value: "weekly", label: "Weekly" },
-	{ value: "today", label: "Today" },
-];
 type Result =
 	| { status: "loading" }
 	| { status: "error" }
@@ -48,6 +49,13 @@ function Choice<T extends string>({
 			))}
 		</fieldset>
 	);
+}
+
+function labelOf<T extends string>(
+	items: Array<{ value: T; label: string }>,
+	value: T,
+): string {
+	return items.find((item) => item.value === value)?.label ?? value;
 }
 
 function YouBadge() {
@@ -144,6 +152,8 @@ export function Leaderboards({
 }) {
 	const { window: windowKey, category, orientation, mode } = picker;
 	const [result, setResult] = useState<Result>({ status: "loading" });
+	// Only below `sm`: whether the summary line has opened the chip rows.
+	const [filtersOpen, setFiltersOpen] = useState(false);
 	// Try again bumps it, which reloads the current Leaderboard.
 	const [attempt, setAttempt] = useState(0);
 	// Opening the panel pushes pending changes once; every read waits for it.
@@ -180,9 +190,31 @@ export function Leaderboards({
 		};
 	}, [remote, sync, windowKey, category, orientation, mode, attempt]);
 
+	const summary = [
+		labelOf(WINDOWS, windowKey),
+		labelOf(CATEGORIES, category),
+		labelOf(ORIENTATIONS, orientation),
+		labelOf(MODES, mode),
+	].join(" · ");
+
 	return (
 		<div>
-			<div className="mt-4 space-y-2">
+			{/* Below `sm` the four chip rows fold behind one summary line; from `sm`
+			    up the chips stay open and the summary line is hidden. */}
+			<button
+				type="button"
+				aria-expanded={filtersOpen}
+				aria-controls="leaderboard-filters"
+				className="mt-4 flex w-full items-center justify-between gap-2 rounded-lg border border-zinc-500 px-3 py-2 text-left text-sm font-medium hover:border-zinc-700 sm:hidden dark:hover:border-zinc-300"
+				onClick={() => setFiltersOpen((open) => !open)}
+			>
+				{summary}
+				<span aria-hidden="true">{filtersOpen ? "▴" : "▾"}</span>
+			</button>
+			<div
+				id="leaderboard-filters"
+				className={`mt-2 space-y-2 sm:mt-4 sm:block ${filtersOpen ? "" : "hidden"}`}
+			>
 				<Choice
 					legend="Window"
 					name="leaderboard-window"

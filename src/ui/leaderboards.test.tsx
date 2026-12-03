@@ -60,12 +60,12 @@ const ALL_TIME_MIXED_DEFAULT_SPRINT = leaderboardId({
 async function mountBlitz(
 	remote?: FakeRemote,
 	seed?: (persist: ReturnType<typeof createPersist>) => void,
+	history = createMemoryHistory({ initialEntries: ["/portdle/blitz"] }),
 ) {
 	stubMatchMedia();
 	const persist = createPersist(memoryStore());
 	persist.writeHowToSeen();
 	seed?.(persist);
-	const history = createMemoryHistory({ initialEntries: ["/portdle/blitz"] });
 	render(<App persist={persist} remote={remote} history={history} />);
 	await screen.findByRole("navigation", { name: "Main" });
 	if (remote?.state.status === "signedIn") {
@@ -545,15 +545,15 @@ test("a run that ends by timeout resets the picker to that run's whole Leaderboa
 	});
 });
 
-test("a nav tap on Blitz at rest leaves the Leaderboards tab selected", async () => {
+// Owner decision (#349): the tab is in the address, so a tap on the link to
+// the bare /blitz address opens the Play tab.
+test("a nav tap on Blitz at rest opens the Play tab", async () => {
 	const user = userEvent.setup();
 	await mountBlitz(createFakeRemote());
 	await openLeaderboards(user);
 	await user.click(screen.getByRole("link", { name: "Blitz" }));
 	expect(
-		screen
-			.getByRole("tab", { name: "Leaderboards" })
-			.getAttribute("aria-selected"),
+		screen.getByRole("tab", { name: "Play" }).getAttribute("aria-selected"),
 	).toBe("true");
 });
 
@@ -565,4 +565,144 @@ test("with a Remote a nav tap on the end card returns to the Arena with its tabs
 	await user.click(screen.getByRole("link", { name: "Blitz" }));
 	expect(screen.getByRole("button", { name: "New run" })).toBeTruthy();
 	expect(screen.getByRole("tablist")).toBeTruthy();
+});
+
+const SHARED_ADDRESS =
+	"/portdle/blitz?tab=leaderboards&window=weekly&category=protocols&orientation=inverted&mode=survival";
+
+function addressAt(path: string) {
+	return createMemoryHistory({ initialEntries: [path] });
+}
+
+test("a shared address opens that tab and that board", async () => {
+	const remote = createFakeRemote();
+	await mountBlitz(remote, undefined, addressAt(SHARED_ADDRESS));
+	expect(
+		screen
+			.getByRole("tab", { name: "Leaderboards" })
+			.getAttribute("aria-selected"),
+	).toBe("true");
+	expect(checkedPills()).toEqual({
+		Window: "Weekly",
+		"Daily category": "Protocols",
+		Orientation: "Inverted",
+		"Blitz mode": "Survival",
+	});
+	await waitFor(() =>
+		expect(remote.leaderboardCalls).toEqual([
+			{
+				window: "weekly",
+				category: "protocols",
+				orientation: "inverted",
+				mode: "survival",
+			},
+		]),
+	);
+});
+
+test("a shared address wins over the last run's setup, also for a default value", async () => {
+	await mountBlitz(
+		createFakeRemote(),
+		(persist) =>
+			persist.writeBlitzRuns([
+				storedRun({ mode: "survival", category: "protocols" }),
+			]),
+		addressAt("/portdle/blitz?tab=leaderboards&mode=sprint"),
+	);
+	expect(checkedPills()).toEqual({
+		Window: "All-time",
+		"Daily category": "Mixed",
+		Orientation: "Default",
+		"Blitz mode": "Sprint (1m)",
+	});
+});
+
+test("invalid values in the address show the defaults, with no error", async () => {
+	const user = userEvent.setup();
+	await mountBlitz(
+		createFakeRemote(),
+		undefined,
+		addressAt(
+			"/portdle/blitz?tab=nowhere&window=forever&category=bogus&orientation=sideways&mode=7",
+		),
+	);
+	expect(
+		screen.getByRole("tab", { name: "Play" }).getAttribute("aria-selected"),
+	).toBe("true");
+	await openLeaderboards(user);
+	expect(checkedPills()).toEqual({
+		Window: "All-time",
+		"Daily category": "Mixed",
+		Orientation: "Default",
+		"Blitz mode": "Sprint (1m)",
+	});
+	expect(screen.queryByText(SERVER_MESSAGE)).toBeNull();
+});
+
+test("a filter change replaces the address and does not grow the history", async () => {
+	const user = userEvent.setup();
+	const history = addressAt("/portdle/blitz");
+	await mountBlitz(createFakeRemote(), undefined, history);
+	await openLeaderboards(user);
+	const length = history.length;
+	await user.click(screen.getByRole("radio", { name: "Weekly" }));
+	await user.click(screen.getByRole("radio", { name: "Survival" }));
+	await waitFor(() =>
+		expect(new URLSearchParams(history.location.search).get("mode")).toBe(
+			"survival",
+		),
+	);
+	const search = new URLSearchParams(history.location.search);
+	expect(search.get("tab")).toBe("leaderboards");
+	expect(search.get("window")).toBe("weekly");
+	expect(history.length).toBe(length);
+});
+
+test("a run that ends moves the address to that run's settings and keeps the end card", async () => {
+	const user = userEvent.setup();
+	const history = addressAt("/portdle/blitz?tab=play&window=weekly");
+	await mountBlitz(createFakeRemote(), undefined, history);
+	await user.click(screen.getByRole("button", { name: "New run" }));
+	await user.click(screen.getByRole("radio", { name: "Applications" }));
+	await user.click(screen.getByRole("button", { name: "Start" }));
+	await loseByLives(user);
+	await waitFor(() =>
+		expect(new URLSearchParams(history.location.search).get("category")).toBe(
+			"applications",
+		),
+	);
+	expect(new URLSearchParams(history.location.search).get("window")).toBe(
+		"weekly",
+	);
+	expect(screen.getByRole("button", { name: "Play again" })).toBeTruthy();
+});
+
+test("the summary line shows the board and opens and closes the filters", async () => {
+	const user = userEvent.setup();
+	await mountBlitz(
+		createFakeRemote(),
+		undefined,
+		addressAt("/portdle/blitz?tab=leaderboards"),
+	);
+	const summary = screen.getByRole("button", {
+		name: "All-time · Mixed · Default · Sprint (1m)",
+	});
+	expect(summary.getAttribute("aria-expanded")).toBe("false");
+	const filters = document.getElementById(
+		summary.getAttribute("aria-controls") ?? "",
+	);
+	expect(filters?.className).toContain("hidden");
+	await user.click(summary);
+	expect(summary.getAttribute("aria-expanded")).toBe("true");
+	expect(filters?.className).not.toContain("hidden");
+	await user.click(screen.getByRole("radio", { name: "Weekly" }));
+	expect(
+		screen
+			.getByRole("button", {
+				name: "Weekly · Mixed · Default · Sprint (1m)",
+			})
+			.getAttribute("aria-expanded"),
+	).toBe("true");
+	await user.click(summary);
+	expect(summary.getAttribute("aria-expanded")).toBe("false");
 });

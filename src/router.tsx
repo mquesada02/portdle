@@ -4,12 +4,19 @@ import {
 	createRouter,
 	type RouterHistory,
 	redirect,
+	stripSearchParams,
 } from "@tanstack/react-router";
+import { useCallback } from "react";
 import type { Persist } from "./persist/storage";
 import type { Remote } from "./remote/remote";
 import type { Sync } from "./sync/sync";
 import { ArchiveBoardPage, ArchivePage } from "./ui/archive-page";
 import { BlitzPage } from "./ui/blitz-page";
+import {
+	type BlitzSearch,
+	DEFAULT_BLITZ_SEARCH,
+	parseBlitzSearch,
+} from "./ui/blitz-url";
 import { parseBoardSearch } from "./ui/board-url";
 import { CodexPage } from "./ui/codex-page";
 import { DailyPage, ROUTE_FOR } from "./ui/daily-page";
@@ -91,7 +98,27 @@ const archiveBoardRoute = createRoute({
 const blitzRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/blitz",
-	component: BlitzPage,
+	validateSearch: parseBlitzSearch,
+	// Default values stay out of the address, so a plain link to /blitz is the
+	// address of the page and a shared address holds only what differs.
+	search: { middlewares: [stripSearchParams(DEFAULT_BLITZ_SEARCH)] },
+	component: function BlitzRoute() {
+		const search = blitzRoute.useSearch();
+		const navigate = blitzRoute.useNavigate();
+		// A change replaces the address, so Back leaves Blitz instead of stepping
+		// through the filters. Only a tab change plays the router's switcher
+		// transition; a filter change keeps the page still.
+		const onSearchChange = useCallback(
+			(patch: Partial<BlitzSearch>) =>
+				navigate({
+					search: (current: BlitzSearch) => ({ ...current, ...patch }),
+					replace: true,
+					viewTransition: "tab" in patch ? undefined : false,
+				}),
+			[navigate],
+		);
+		return <BlitzPage search={search} onSearchChange={onSearchChange} />;
+	},
 });
 
 const historyRoute = createRoute({
