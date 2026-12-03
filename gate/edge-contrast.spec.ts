@@ -208,6 +208,11 @@ test.describe("confirmed name", () => {
 		await page.goto("/portdle/blitz");
 		await page.getByRole("tab", { name: "Leaderboards" }).click();
 		await expect(page.getByRole("cell", { name: "Swift Otter" })).toBeVisible();
+		// Below `sm` the chips are folded behind the summary line: open them.
+		const summary = page.getByRole("button", { name: /^All-time ·/ });
+		if (await summary.isVisible()) {
+			await summary.click();
+		}
 		await expectChipStates(page, page.getByRole("tabpanel"));
 	});
 });

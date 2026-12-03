@@ -1,5 +1,5 @@
 import { useLocation, useRouteContext } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	buildRun,
 	prependRun,
@@ -30,10 +30,15 @@ import type { Persist } from "../persist/storage";
 import { useAfterFirstRenderEffect } from "./after-first-render";
 import { localDate, localTime, SetupBadges } from "./blitz-badges";
 import { CATEGORIES, MODES, ORIENTATIONS, Pill } from "./blitz-choices";
+import {
+	type BlitzSearch,
+	type BlitzTab,
+	DEFAULT_BLITZ_SEARCH,
+} from "./blitz-url";
 import { DigitSubmit } from "./digit-keypad";
 import { DigitSlots, type DigitSlotsHandle } from "./digit-slots";
 import { defaultGuessMessage, invertedGuessMessage } from "./guess-copy";
-import { type LeaderboardPicker, Leaderboards } from "./leaderboards";
+import { Leaderboards } from "./leaderboards";
 import { ProgressNotice } from "./notice";
 import { PageHeading } from "./page-heading";
 import { usePullCount } from "./pulled";
@@ -85,9 +90,9 @@ type BlitzSetup = {
 // The setup of the dialog and the picker when there is no last run, and in the
 // first render.
 const FALLBACK_SETUP: BlitzSetup = {
-	category: "mixed",
-	orientation: "default",
-	mode: "sprint",
+	category: DEFAULT_BLITZ_SEARCH.category,
+	orientation: DEFAULT_BLITZ_SEARCH.orientation,
+	mode: DEFAULT_BLITZ_SEARCH.mode,
 };
 
 function bestsKey(state: BlitzState): BlitzBestsKey {
@@ -323,7 +328,6 @@ function BestsTable({ bests }: { bests: BlitzBests }) {
 	);
 }
 
-type BlitzTab = "play" | "leaderboards";
 const TABS: Array<{ value: BlitzTab; label: string }> = [
 	{ value: "play", label: "Play" },
 	{ value: "leaderboards", label: "Leaderboards" },
@@ -534,7 +538,14 @@ function SetupDialog({
 
 const NO_ENTRIES: CatalogEntry[] = [];
 
-export function BlitzPage() {
+export function BlitzPage({
+	search,
+	onSearchChange,
+}: {
+	search: BlitzSearch;
+	// Replaces the address with the current search plus the patch.
+	onSearchChange: (patch: Partial<BlitzSearch>) => Promise<unknown>;
+}) {
 	const { persist, backend, random } = useRouteContext({
 		from: "__root__",
 	});
@@ -569,18 +580,27 @@ export function BlitzPage() {
 	// The end card's screen-reader announcement. It stays empty until the end
 	// card has mounted, so the live region announces the text once it is set.
 	const [announcement, setAnnouncement] = useState("");
-	const [tab, setTab] = useState<BlitzTab>("play");
+	const { tab } = search;
 	// The Bests and the last run are read in render, so a pull that changes
 	// them only needs a new render.
 	usePullCount(
 		(change) => change.kind === "blitzBests" || change.kind === "blitzRuns",
 	);
-	// The Leaderboards picker lives here so it survives a tab change. It starts
-	// on the last run's setup and is reset whenever a run ends.
-	const [picker, setPicker] = useState<LeaderboardPicker>({
-		window: "allTime",
-		...FALLBACK_SETUP,
-	});
+	// The tab and the Leaderboards picker live in the address, so they survive a
+	// tab change, a reload and a shared link. A change of the address made here
+	// is not a navigation of the player: the end card stays (see below).
+	const ownNavigation = useRef(false);
+	const updateSearch = useCallback(
+		(patch: Partial<BlitzSearch>) => {
+			ownNavigation.current = true;
+			void onSearchChange(patch).finally(() => {
+				ownNavigation.current = false;
+			});
+		},
+		[onSearchChange],
+	);
+	// The bare Blitz address starts the picker on the last run's setup.
+	const addressSearch = useLocation({ select: (l) => l.searchStr });
 	useAfterFirstRenderEffect(() => {
 		const lastRun = persist.readBlitzRuns()[0];
 		if (!lastRun) {
@@ -594,7 +614,12 @@ export function BlitzPage() {
 		setCategory(setup.category);
 		setOrientation(setup.orientation);
 		setMode(setup.mode);
-		setPicker((current) => ({ ...current, ...setup }));
+		// The router drops default values from the address, so a held filter
+		// cannot be told from a default one. Any search at all is a chosen board
+		// (a shared address or a reload); only the bare address takes the setup.
+		if (addressSearch === "") {
+			updateSearch(setup);
+		}
 	});
 
 	const ended = run?.ended ?? null;
@@ -664,16 +689,15 @@ export function BlitzPage() {
 		setAnnouncement(
 			`${endLabel(run.ended)}. Score ${run.score}.${bestResult.newBest ? " New best." : ""}`,
 		);
-		setPicker((current) => ({
-			...current,
+		updateSearch({
 			category: run.category,
 			orientation: run.orientation,
 			mode: run.mode,
-		}));
+		});
 		if (!runsResult.ok || !bestResult.ok) {
 			setSaveWarning(true);
 		}
-	}, [persist, run]);
+	}, [persist, run, updateSearch]);
 
 	// Returns false when the pool is empty; the setup dialog shows why.
 	function startRun(setup: BlitzSetup): boolean {
@@ -871,6 +895,9 @@ export function BlitzPage() {
 			return;
 		}
 		lastLocationKey.current = locationKey;
+		if (ownNavigation.current) {
+			return;
+		}
 		if (ended) {
 			playAgain();
 		}
@@ -878,7 +905,7 @@ export function BlitzPage() {
 
 	function changeTab(next: BlitzTab) {
 		if (next !== tab) {
-			runViewTransition(["switcher"], () => setTab(next));
+			updateSearch({ tab: next });
 		}
 	}
 
@@ -924,8 +951,8 @@ export function BlitzPage() {
 									<Leaderboards
 										remote={backend.remote}
 										sync={backend.sync}
-										picker={picker}
-										onPickerChange={setPicker}
+										picker={search}
+										onPickerChange={updateSearch}
 									/>
 								)}
 							</div>

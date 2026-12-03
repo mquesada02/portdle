@@ -1,5 +1,11 @@
 import type { BlitzMode, DailyCategory, Orientation } from "../engine/types";
+import type { LeaderboardWindow } from "../remote/remote";
 
+export const WINDOWS: Array<{ value: LeaderboardWindow; label: string }> = [
+	{ value: "allTime", label: "All-time" },
+	{ value: "weekly", label: "Weekly" },
+	{ value: "today", label: "Today" },
+];
 export const CATEGORIES: Array<{ value: DailyCategory; label: string }> = [
 	{ value: "mixed", label: "Mixed" },
 	{ value: "protocols", label: "Protocols" },
