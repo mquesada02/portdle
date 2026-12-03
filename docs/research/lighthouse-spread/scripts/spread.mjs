@@ -7,12 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.argv[2];
-const CATS = [
-	["performance", "Perf"],
-	["accessibility", "A11y"],
-	["best-practices", "BP"],
-	["seo", "SEO"],
-];
+const CATS = [["performance", "Perf"], ["accessibility", "A11y"], ["best-practices", "BP"], ["seo", "SEO"]];
 const data = new Map(); // id -> attempt -> [{run, scores, bench}]
 function walk(dir, attempt) {
 	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -22,18 +17,12 @@ function walk(dir, attempt) {
 			const m = e.name.match(/^(.*)-run(\d+)\.json$/);
 			const r = JSON.parse(fs.readFileSync(p, "utf8"));
 			if (r.runtimeError) continue;
-			const scores = Object.fromEntries(
-				CATS.map(([c]) => [c, Math.round(r.categories[c].score * 100)]),
-			);
+			const scores = Object.fromEntries(CATS.map(([c]) => [c, Math.round(r.categories[c].score * 100)]));
 			const id = m[1];
 			if (!data.has(id)) data.set(id, new Map());
 			const a = data.get(id);
 			if (!a.has(attempt)) a.set(attempt, []);
-			a.get(attempt).push({
-				run: Number(m[2]),
-				scores,
-				bench: r.environment.benchmarkIndex,
-			});
+			a.get(attempt).push({ run: Number(m[2]), scores, bench: r.environment.benchmarkIndex });
 		}
 	}
 }
@@ -43,10 +32,7 @@ const sd = (xs) => {
 	const m = xs.reduce((s, x) => s + x, 0) / xs.length;
 	return Math.sqrt(xs.reduce((s, x) => s + (x - m) ** 2, 0) / xs.length);
 };
-const fmt = (xs) =>
-	xs.length
-		? `${Math.min(...xs)}–${Math.max(...xs)} (SD ${sd(xs).toFixed(1)})`
-		: "-";
+const fmt = (xs) => (xs.length ? `${Math.min(...xs)}–${Math.max(...xs)} (SD ${sd(xs).toFixed(1)})` : "-");
 const attempts = new Set();
 for (const a of data.values()) for (const k of a.keys()) attempts.add(k);
 console.log(`Attempts: ${[...attempts].sort().join(", ")}\n`);
@@ -71,9 +57,6 @@ for (const [c, label] of CATS) {
 	console.log("");
 }
 const benches = [];
-for (const a of data.values())
-	for (const runs of a.values()) for (const r of runs) benches.push(r.bench);
-console.log(
-	`benchmarkIndex over all runs: ${Math.min(...benches)}–${Math.max(...benches)} (median ${med(benches)})`,
-);
+for (const a of data.values()) for (const runs of a.values()) for (const r of runs) benches.push(r.bench);
+console.log(`benchmarkIndex over all runs: ${Math.min(...benches)}–${Math.max(...benches)} (median ${med(benches)})`);
 console.log("Rows where every single run scored 100 are left out.");

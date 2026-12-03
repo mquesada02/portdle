@@ -8,8 +8,7 @@ fs.mkdirSync(out, { recursive: true });
 const groups = new Map();
 for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
 	const id = f.replace(/-run\d+\.json$/, "");
-	const score = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))
-		.categories.performance.score;
+	const score = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).categories.performance.score;
 	if (!groups.has(id)) groups.set(id, []);
 	groups.get(id).push([score, f]);
 }

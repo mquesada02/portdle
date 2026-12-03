@@ -40,11 +40,7 @@ function returningSeed() {
 			const misses = (d + c) % 5;
 			const guesses = [];
 			for (let m = 0; m < (won ? misses : 6); m++) {
-				guesses.push({
-					port: 1000 + m * 7 + d,
-					result: "miss",
-					identified: null,
-				});
+				guesses.push({ port: 1000 + m * 7 + d, result: "miss", identified: null });
 			}
 			if (won) guesses.push({ port: 22, result: "correct", identified: null });
 			out[`portdle:v1:daily:${category}:${date}`] = JSON.stringify({
@@ -65,13 +61,7 @@ function returningSeed() {
 			score: 2,
 			rounds: [
 				{ id: "ssh", name: "SSH", port: 22, outcome: "correct", wrong: null },
-				{
-					id: "http",
-					name: "HTTP",
-					port: 80,
-					outcome: "miss",
-					wrong: { kind: "typed", port: 81, owner: null },
-				},
+				{ id: "http", name: "HTTP", port: 80, outcome: "miss", wrong: { kind: "typed", port: 81, owner: null } },
 				{ id: "dns", name: "DNS", port: 53, outcome: "correct", wrong: null },
 			],
 		});
@@ -85,9 +75,7 @@ function returningSeed() {
 }
 
 async function seed(port) {
-	const browser = await puppeteer.connect({
-		browserURL: `http://127.0.0.1:${port}`,
-	});
+	const browser = await puppeteer.connect({ browserURL: `http://127.0.0.1:${port}` });
 	const page = await browser.newPage();
 	await page.goto(`${BASE}/privacy.html`, { waitUntil: "load" });
 	await page.evaluate((entries) => {
@@ -102,8 +90,7 @@ const jobs = [];
 for (const [name, route] of PAGES) {
 	const states = RETURNING.has(name) ? ["first", "returning"] : ["first"];
 	for (const state of states)
-		for (const ff of ["mobile", "desktop"])
-			jobs.push({ name, route, state, ff });
+		for (const ff of ["mobile", "desktop"]) jobs.push({ name, route, state, ff });
 }
 fs.mkdirSync(outDir, { recursive: true });
 const summary = [];
@@ -122,12 +109,7 @@ for (const job of jobs) {
 			const config = job.ff === "desktop" ? desktopConfig : undefined;
 			const result = await lighthouse(
 				`${BASE}${job.route}`,
-				{
-					port: chrome.port,
-					output: "json",
-					logLevel: "error",
-					disableStorageReset: job.state === "returning",
-				},
+				{ port: chrome.port, output: "json", logLevel: "error", disableStorageReset: job.state === "returning" },
 				config,
 			);
 			fs.writeFileSync(file, result.report);
