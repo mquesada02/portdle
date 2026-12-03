@@ -25,6 +25,10 @@ export const DEFAULT_BLITZ_SEARCH: BlitzSearch = {
 };
 
 const TAB_VALUES: BlitzTab[] = ["play", "leaderboards"];
+const WINDOW_VALUES = WINDOWS.map((item) => item.value);
+const CATEGORY_VALUES = CATEGORIES.map((item) => item.value);
+const ORIENTATION_VALUES = ORIENTATIONS.map((item) => item.value);
+const MODE_VALUES = MODES.map((item) => item.value);
 
 function pick<T extends string>(
 	value: unknown,
@@ -41,25 +45,13 @@ export function parseBlitzSearch(search: Record<string, unknown>): BlitzSearch {
 	const defaults = DEFAULT_BLITZ_SEARCH;
 	return {
 		tab: pick(search.tab, TAB_VALUES, defaults.tab),
-		window: pick(
-			search.window,
-			WINDOWS.map((item) => item.value),
-			defaults.window,
-		),
-		category: pick(
-			search.category,
-			CATEGORIES.map((item) => item.value),
-			defaults.category,
-		),
+		window: pick(search.window, WINDOW_VALUES, defaults.window),
+		category: pick(search.category, CATEGORY_VALUES, defaults.category),
 		orientation: pick(
 			search.orientation,
-			ORIENTATIONS.map((item) => item.value),
+			ORIENTATION_VALUES,
 			defaults.orientation,
 		),
-		mode: pick(
-			search.mode,
-			MODES.map((item) => item.value),
-			defaults.mode,
-		),
+		mode: pick(search.mode, MODE_VALUES, defaults.mode),
 	};
 }

@@ -30,7 +30,11 @@ import type { Persist } from "../persist/storage";
 import { useAfterFirstRenderEffect } from "./after-first-render";
 import { localDate, localTime, SetupBadges } from "./blitz-badges";
 import { CATEGORIES, MODES, ORIENTATIONS, Pill } from "./blitz-choices";
-import type { BlitzSearch, BlitzTab } from "./blitz-url";
+import {
+	type BlitzSearch,
+	type BlitzTab,
+	DEFAULT_BLITZ_SEARCH,
+} from "./blitz-url";
 import { DigitSubmit } from "./digit-keypad";
 import { DigitSlots, type DigitSlotsHandle } from "./digit-slots";
 import { defaultGuessMessage, invertedGuessMessage } from "./guess-copy";
@@ -86,9 +90,9 @@ type BlitzSetup = {
 // The setup of the dialog and the picker when there is no last run, and in the
 // first render.
 const FALLBACK_SETUP: BlitzSetup = {
-	category: "mixed",
-	orientation: "default",
-	mode: "sprint",
+	category: DEFAULT_BLITZ_SEARCH.category,
+	orientation: DEFAULT_BLITZ_SEARCH.orientation,
+	mode: DEFAULT_BLITZ_SEARCH.mode,
 };
 
 function bestsKey(state: BlitzState): BlitzBestsKey {
