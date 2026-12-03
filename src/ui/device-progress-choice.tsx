@@ -7,7 +7,7 @@ import {
 } from "./device-choice-copy";
 
 const BUTTON =
-	"rounded-full border border-zinc-300 px-5 py-2 text-sm font-semibold hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800";
+	"rounded-lg border border-zinc-300 px-5 py-2 text-sm font-semibold hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800";
 
 export function DeviceProgressChoice({
 	busy,
@@ -59,7 +59,7 @@ export function DeviceProgressChoice({
 					type="button"
 					disabled={busy}
 					onClick={onAdd}
-					className="rounded-full bg-zinc-900 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+					className="rounded-lg bg-zinc-900 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
 				>
 					{DEVICE_CHOICE_ADD}
 				</button>
