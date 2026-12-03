@@ -7,6 +7,7 @@ import { isValidUtcDate } from "../engine/utc";
 import { DailyBoard, DailyLoading, MissingPuzzle } from "./daily-page";
 import { DailyGroupList, DailyRowLink } from "./daily-row";
 import { boardCanonical } from "./head";
+import { PageHeading } from "./page-heading";
 import { usePullCount } from "./pulled";
 import { useScheduleReads } from "./schedule-rows";
 import { LoadStatus } from "./server-data";
@@ -45,9 +46,7 @@ export function ArchivePage() {
 	);
 	return (
 		<main>
-			<h1 id={HEADING_ID} className="text-2xl font-bold tracking-tight">
-				Archive
-			</h1>
+			<PageHeading id={HEADING_ID}>Archive</PageHeading>
 			{data.status === "ready" ? (
 				<DailyGroupList
 					rows={rows}

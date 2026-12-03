@@ -17,6 +17,7 @@ import { useAfterFirstRender } from "./after-first-render";
 import { transportLabel } from "./daily-reveal";
 import { MissPopover } from "./miss-popover";
 import { ProgressNotice } from "./notice";
+import { PageHeading } from "./page-heading";
 import { usePulled } from "./pulled";
 import { LoadStatus, useServerData } from "./server-data";
 import { runViewTransition } from "./view-transition";
@@ -205,7 +206,7 @@ export function CodexPage() {
 	if (catalog.status !== "ready") {
 		return (
 			<main className="mx-auto w-full max-w-3xl px-4 pb-6">
-				<h1 className="text-2xl font-bold tracking-tight">Codex</h1>
+				<PageHeading>Codex</PageHeading>
 				<LoadStatus state={catalog.status} />
 			</main>
 		);
@@ -290,7 +291,7 @@ function CodexScreen({
 
 	return (
 		<main className="mx-auto w-full max-w-3xl px-4 pb-6">
-			<h1 className="text-2xl font-bold tracking-tight">Codex</h1>
+			<PageHeading>Codex</PageHeading>
 			<ProgressNotice show={saveWarning} />
 			<p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
 				{`Seen ${counts.seen} / ${total} · Correct ${counts.correct}`}
