@@ -217,21 +217,39 @@ test("the end card region is added with no text, then gets its text once, across
 	recorder.stop();
 });
 
-test("a second run's end card again adds its region empty, then sets its text", async () => {
-	const user = userEvent.setup();
-	await renderBlitz();
-	const recorder = recordChanges();
-	await playToEnd(user, "lives", 0);
-	expectAnnouncedOnce(recorder.drain(), liveRegion(), "Out of lives. Score 0.");
-	await user.click(screen.getByRole("button", { name: "Retry" }));
-	recorder.drain();
-	await missUnknown(user);
-	await missUnknown(user);
-	await missUnknown(user);
-	expect(screen.getByText("Out of lives")).toBeTruthy();
-	expectAnnouncedOnce(recorder.drain(), liveRegion(), "Out of lives. Score 0.");
-	recorder.stop();
-});
+// Play again leaves the arena at once; the next run starts from the setup
+// dialog. The announcement reset of Play again is not observable alone: the
+// next start clears it too.
+test.each([
+	{ way: "Retry", next: async () => {} },
+	{ way: "Play again", next: startRun },
+])(
+	"after $way a second run's end card again adds its region empty, then sets its text",
+	async ({ way, next }) => {
+		const user = userEvent.setup();
+		await renderBlitz();
+		const recorder = recordChanges();
+		await playToEnd(user, "lives", 0);
+		expectAnnouncedOnce(
+			recorder.drain(),
+			liveRegion(),
+			"Out of lives. Score 0.",
+		);
+		await user.click(screen.getByRole("button", { name: way }));
+		await next(user);
+		recorder.drain();
+		await missUnknown(user);
+		await missUnknown(user);
+		await missUnknown(user);
+		expect(screen.getByText("Out of lives")).toBeTruthy();
+		expectAnnouncedOnce(
+			recorder.drain(),
+			liveRegion(),
+			"Out of lives. Score 0.",
+		);
+		recorder.stop();
+	},
+);
 
 test("Retry starts a run with an empty feedback line", async () => {
 	const user = userEvent.setup();
