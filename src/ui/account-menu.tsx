@@ -450,7 +450,6 @@ export function AccountMenu({
 											disabled={busy}
 											onClick={() => {
 												setOpen(false);
-												setEditing(null);
 												setError(null);
 												setDeleteOpen(true);
 											}}
