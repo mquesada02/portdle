@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import indexSource from "../index.html?raw";
 import privacySource from "../privacy.html?raw";
+import verificationSource from "../public/googlef54196223c7eae80.html?raw";
 import redirectScript from "../src/old-board-redirect.js?raw";
 import type { Head } from "../src/ui/head";
 import { finishBuild } from "./build-site";
@@ -89,4 +90,25 @@ test("index.html in the repo has the author meta tag", () => {
 test("privacy.html in the repo has its meta description and canonical link", () => {
 	expect(privacySource).toMatch(/<meta\s+name="description"/);
 	expect(privacySource).toMatch(/<link\s+rel="canonical"/);
+});
+
+const VERIFICATION_FILE = "googlef54196223c7eae80.html";
+const VERIFICATION_CONTENT = `google-site-verification: ${VERIFICATION_FILE}`;
+
+test("the Search Console verification file in public/ holds exactly Google's line", () => {
+	expect(verificationSource).toBe(VERIFICATION_CONTENT);
+});
+
+test("finishBuild leaves the Search Console verification file as it is", async () => {
+	const dir = folder();
+	writeFileSync(join(dir, VERIFICATION_FILE), VERIFICATION_CONTENT);
+	await finishBuild({
+		outDir: dir,
+		render: (path) => `<main>${path}</main>`,
+		routes: ROUTES,
+		head: HEAD,
+	});
+	expect(readFileSync(join(dir, VERIFICATION_FILE), "utf8")).toBe(
+		VERIFICATION_CONTENT,
+	);
 });
