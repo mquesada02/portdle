@@ -13,17 +13,13 @@ import { useAfterFirstRender } from "./after-first-render";
 import { localDate, localTime, SetupBadges } from "./blitz-badges";
 import { CONTENT_WIDTH } from "./content-width";
 import { DailyGroupList, DailyRowLink } from "./daily-row";
+import { endLabel } from "./end-label";
 import { PageHeading } from "./page-heading";
 import { usePulled } from "./pulled";
 import { RoundLog } from "./round-log";
 import { useScheduleReads } from "./schedule-rows";
 
 const HEADING_ID = "history-heading";
-
-const ENDED_LABEL: Record<BlitzRun["ended"], string> = {
-	lives: "Out of lives",
-	timeout: "Time's up",
-};
 
 function savedDailyRows(persist: Persist): SavedDaily[] {
 	return DAILY_CATEGORIES.flatMap((category) =>
@@ -98,7 +94,7 @@ function BlitzRunRow({ run }: { run: BlitzRun }) {
 					orientation={run.orientation}
 					mode={run.mode}
 				/>
-				<span>{ENDED_LABEL[run.ended]}</span>
+				<span>{endLabel(run.ended)}</span>
 				<span className="font-mono">{localTime(run.endedAt)}</span>
 				<span>Score {run.score}</span>
 			</div>
