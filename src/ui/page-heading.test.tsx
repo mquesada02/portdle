@@ -12,3 +12,9 @@ test("PageHeading renders a level 1 heading with the page heading classes and th
 	expect(heading.id).toBe("title");
 	expect(heading.className).toBe("text-2xl font-bold tracking-tight");
 });
+
+test("PageHeading renders no id attribute when no id is given", () => {
+	render(<PageHeading>History</PageHeading>);
+	const heading = screen.getByRole("heading", { level: 1, name: "History" });
+	expect(heading.hasAttribute("id")).toBe(false);
+});
