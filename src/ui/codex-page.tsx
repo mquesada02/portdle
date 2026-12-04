@@ -14,6 +14,7 @@ import type {
 	CodexState,
 } from "../engine/types";
 import { useAfterFirstRender } from "./after-first-render";
+import { CONTENT_WIDTH } from "./content-width";
 import { transportLabel } from "./daily-reveal";
 import { MissPopover } from "./miss-popover";
 import { ProgressNotice } from "./notice";
@@ -192,7 +193,7 @@ export function CodexPage() {
 	const { catalog } = useServerData();
 	if (catalog.status !== "ready") {
 		return (
-			<main className="mx-auto w-full max-w-md px-4 pb-6 sm:max-w-lg">
+			<main className={`${CONTENT_WIDTH} pb-6`}>
 				<PageHeading>Codex</PageHeading>
 				<LoadStatus state={catalog.status} />
 			</main>
@@ -277,7 +278,7 @@ function CodexScreen({
 	const total = kindTotal.protocol + kindTotal.application;
 
 	return (
-		<main className="mx-auto w-full max-w-md px-4 pb-6 sm:max-w-lg">
+		<main className={`${CONTENT_WIDTH} pb-6`}>
 			<PageHeading>Codex</PageHeading>
 			<ProgressNotice show={saveWarning} />
 			<p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">

@@ -4,6 +4,7 @@ import { archiveRows, boardEntryId, dailyResult } from "../engine/archive";
 import { entryById } from "../engine/catalog";
 import { isDailyCategory } from "../engine/types";
 import { isValidUtcDate } from "../engine/utc";
+import { CONTENT_WIDTH } from "./content-width";
 import { DailyBoard, DailyLoading, MissingPuzzle } from "./daily-page";
 import { DailyGroupList, DailyRowLink } from "./daily-row";
 import { boardCanonical } from "./head";
@@ -45,7 +46,7 @@ export function ArchivePage() {
 		[persist, current, schedule, pulls],
 	);
 	return (
-		<main className="mx-auto w-full max-w-md px-4 pb-6 sm:max-w-lg">
+		<main className={`${CONTENT_WIDTH} pb-6`}>
 			<PageHeading id={HEADING_ID}>Archive</PageHeading>
 			{data.status === "ready" ? (
 				<DailyGroupList
@@ -65,7 +66,7 @@ export function ArchivePage() {
 
 function NoDaily({ top }: { top: ReactNode }) {
 	return (
-		<main className="mx-auto w-full max-w-md px-4 pb-6 sm:max-w-lg">
+		<main className={`${CONTENT_WIDTH} pb-6`}>
 			{top}
 			<p className="mt-8 text-center text-sm [view-transition-name:switcher-content]">
 				No Daily on this day.

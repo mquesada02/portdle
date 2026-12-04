@@ -2,6 +2,7 @@ import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 import { renderBlitz } from "../test/ui-helpers";
+import { CONTENT_WIDTH } from "./content-width";
 
 // The real started state, with a current puzzle that is not in the catalog.
 vi.mock("../engine/blitz", async (importOriginal) => {
@@ -37,4 +38,17 @@ test("the Blitz fallback heading has the class list of the Blitz page heading", 
 		name: "Blitz",
 	});
 	expect(fallbackHeading.className).toBe(pageClasses);
+});
+
+test("the Blitz fallback main has the content width of the other Blitz states", async () => {
+	await renderBlitz();
+	const pageMain = screen.getByRole("main");
+	expect(pageMain.className).toContain(CONTENT_WIDTH);
+
+	const user = userEvent.setup();
+	await user.click(screen.getByRole("button", { name: "New run" }));
+	await user.click(screen.getByRole("button", { name: "Start" }));
+
+	expect(screen.queryByRole("button", { name: "New run" })).toBeNull();
+	expect(screen.getByRole("main").className).toContain(CONTENT_WIDTH);
 });
