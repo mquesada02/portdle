@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { HowToRulesList } from "./how-to-copy";
+import { PRIVACY_HREF } from "./privacy-href";
 
 export function HowTo({
 	open,
@@ -71,7 +72,7 @@ export function HowTo({
 						Got it
 					</button>
 					<a
-						href={`${import.meta.env.BASE_URL}privacy.html`}
+						href={PRIVACY_HREF}
 						target="_blank"
 						rel="noopener"
 						className="text-sm text-zinc-500 underline dark:text-zinc-400"
