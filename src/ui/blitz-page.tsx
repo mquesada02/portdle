@@ -38,6 +38,7 @@ import {
 import { CONTENT_WIDTH } from "./content-width";
 import { DigitSubmit } from "./digit-keypad";
 import { DigitSlots, type DigitSlotsHandle } from "./digit-slots";
+import { endLabel } from "./end-label";
 import { defaultGuessMessage, invertedGuessMessage } from "./guess-copy";
 import { Leaderboards } from "./leaderboards";
 import { ProgressNotice } from "./notice";
@@ -72,12 +73,6 @@ function formatTime(seconds: number): string {
 	const minutes = Math.floor(whole / 60);
 	const secs = String(whole % 60).padStart(2, "0");
 	return `${minutes}:${secs}`;
-}
-
-// The end reason text. The last-run summary, the end card and its
-// announcement all use it, so they cannot disagree.
-function endLabel(ended: BlitzRun["ended"]): string {
-	return ended === "timeout" ? "Time's up" : "Out of lives";
 }
 
 const monotonicNow = () => performance.now();
