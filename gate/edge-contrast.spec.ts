@@ -208,10 +208,14 @@ test.describe("confirmed name", () => {
 		await page.goto("/portdle/blitz");
 		await page.getByRole("tab", { name: "Leaderboards" }).click();
 		await expect(page.getByRole("cell", { name: "Swift Otter" })).toBeVisible();
-		// Below `sm` the chips are folded behind the summary line: open them.
+		// Below `sm` (640 px) the chips are folded behind the summary line: it
+		// must be there, and the test opens it. From `sm` up the line is hidden.
 		const summary = page.getByRole("button", { name: /^All-time ·/ });
-		if (await summary.isVisible()) {
+		if ((page.viewportSize()?.width ?? 0) < 640) {
+			await expect(summary).toBeVisible();
 			await summary.click();
+		} else {
+			await expect(summary).toBeHidden();
 		}
 		await expectChipStates(page, page.getByRole("tabpanel"));
 	});
