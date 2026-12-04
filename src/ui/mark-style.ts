@@ -8,11 +8,22 @@ import type { Mark } from "../engine/marks";
 // both themes (their saturated colors already read clearly on light and
 // dark surfaces); absent, closer to gray, needs a dark: shade to stay
 // legible against both.
-export const MARK_BACKGROUND: Record<Mark, string> = {
+const MARK_BACKGROUND: Record<Mark, string> = {
 	placed: "bg-emerald-500 text-zinc-900",
 	present: "bg-yellow-500 text-zinc-900",
 	absent: "bg-zinc-500 text-white dark:bg-zinc-600",
 };
+
+const MARK_BORDER: Record<Mark, string> = {
+	placed: "border-emerald-500",
+	present: "border-yellow-500",
+	absent: "border-zinc-500 dark:border-zinc-600",
+};
+
+// The border and background colours of a board tile.
+export function tileMarkClasses(mark: Mark): string {
+	return `${MARK_BORDER[mark]} ${MARK_BACKGROUND[mark]}`;
+}
 
 // A digit that has no mark yet (never typed).
 const UNKNOWN_MARK =
