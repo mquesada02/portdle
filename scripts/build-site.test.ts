@@ -2,14 +2,16 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
+import indexSource from "../index.html?raw";
 import privacySource from "../privacy.html?raw";
 import verificationSource from "../public/googlef54196223c7eae80.html?raw";
 import redirectScript from "../src/old-board-redirect.js?raw";
 import type { Head } from "../src/ui/head";
 import { finishBuild } from "./build-site";
+import { AUTHOR_TAG } from "./prerender";
 
 const TEMPLATE =
-	'<!doctype html><html><head><meta charset="UTF-8" /><title>Portdle</title></head><body><div id="root"></div></body></html>';
+	'<!doctype html><html><head><meta charset="UTF-8" /><title>Portdle</title><meta name="author" content="mquesada02" /></head><body><div id="root"></div></body></html>';
 const PRIVACY =
 	'<html><head><meta name="description" content="p" /><link rel="canonical" href="https://x/privacy" /></head></html>';
 const HEAD: Record<string, Head> = {
@@ -79,6 +81,10 @@ test("finishBuild fails when privacy.html has no meta description", async () => 
 			head: HEAD,
 		}),
 	).rejects.toThrow("privacy.html: no meta description");
+});
+
+test("index.html in the repo has the author meta tag", () => {
+	expect(indexSource).toContain(AUTHOR_TAG);
 });
 
 test("privacy.html in the repo has its meta description and canonical link", () => {

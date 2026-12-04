@@ -12,10 +12,17 @@ import { afterEach, expect, test } from "vitest";
 import type { Head } from "../src/ui/head";
 import { copyIndexHtmlTo404 } from "./copy-index-html-to-404";
 import { createPagesServer, MANIFEST_FILE } from "./pages-server";
-import { fileOf, prerender, verifyBuild } from "./prerender";
+import {
+	AUTHOR_TAG,
+	fileOf,
+	homeJsonLd,
+	prerender,
+	sitemapXml,
+	verifyBuild,
+} from "./prerender";
 
 const TEMPLATE =
-	'<!doctype html><html><head><meta charset="UTF-8" /><title>Portdle</title></head><body><div id="root"></div></body></html>';
+	'<!doctype html><html><head><meta charset="UTF-8" /><title>Portdle</title><meta name="author" content="mquesada02" /></head><body><div id="root"></div></body></html>';
 const PRIVACY =
 	'<html><head><meta name="description" content="p" /><link rel="canonical" href="https://x/privacy" /></head></html>';
 
@@ -196,6 +203,135 @@ test("verifyBuild fails on a missing manifest, a 404.html with markup and a bare
 	expect(message).toContain("404.html: no board redirect script");
 	expect(message).toContain("privacy.html: no meta description");
 	expect(message).toContain("privacy.html: no canonical link");
+});
+
+test("sitemapXml lists each non-null canonical once, in head-table order, and no board URL", () => {
+	const entry = (canonical: string | null): Head => ({
+		title: "t",
+		description: "d",
+		canonical,
+	});
+	// The table order is not the sorted order, and a null entry sits between
+	// two others.
+	const table = {
+		"/z": entry("https://x/z"),
+		"/board": entry(null),
+		"/a": entry("https://x/a?b=1&c=2"),
+	};
+	expect(sitemapXml(table)).toBe(
+		'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>https://x/z</loc></url>\n<url><loc>https://x/a?b=1&amp;c=2</loc></url>\n</urlset>\n',
+	);
+});
+
+test("prerender writes the sitemap of the head table", async () => {
+	const dir = folder();
+	await prerender({ outDir: dir, routes: ROUTES, head: HEAD, render });
+	expect(written(dir, "sitemap.xml")).toBe(sitemapXml(HEAD));
+});
+
+test("only the home page has the JSON-LD script, and it parses to the WebSite and VideoGame graph", async () => {
+	const dir = await prerendered();
+	const pattern = /<script type="application\/ld\+json">(.*?)<\/script>/;
+	for (const file of ["history/blitz.html", "archive/board.html", "404.html"]) {
+		expect(written(dir, file)).not.toContain("ld+json");
+	}
+	const match = pattern.exec(written(dir, "index.html"));
+	expect(match).not.toBeNull();
+	expect(JSON.parse(match?.[1] ?? "")).toEqual({
+		"@context": "https://schema.org",
+		"@graph": [
+			{ "@type": "WebSite", name: "Portdle", url: "https://x/" },
+			{
+				"@type": "VideoGame",
+				name: "Portdle",
+				url: "https://x/",
+				description: "The home.",
+				genre: "Puzzle",
+				gamePlatform: "Web browser",
+				applicationCategory: "Game",
+				operatingSystem: "Any",
+				isAccessibleForFree: true,
+				author: {
+					"@type": "Person",
+					name: "mquesada02",
+					url: "https://github.com/mquesada02",
+				},
+			},
+		],
+	});
+});
+
+test("homeJsonLd escapes < so no text closes the script element", () => {
+	const script = homeJsonLd({
+		title: "t",
+		description: "a </script><b> c",
+		canonical: "https://x/",
+	});
+	expect(script.match(/</g)).toHaveLength(2);
+	expect(script).toContain("\\u003c/script>");
+});
+
+test.each(["history/blitz.html", "404.html"])(
+	"verifyBuild fails on %s without the author tag",
+	async (file) => {
+		const dir = await prerendered();
+		writeFileSync(join(dir, file), written(dir, file).replace(AUTHOR_TAG, ""));
+		expect(() =>
+			verifyBuild({ outDir: dir, routes: ROUTES, head: HEAD }),
+		).toThrow(`${file}: missing ${AUTHOR_TAG}`);
+	},
+);
+
+test("verifyBuild fails on a JSON-LD script outside the home page or a missing one on it", async () => {
+	const dir = await prerendered();
+	const script = homeJsonLd(HEAD["/"] as Head);
+	writeFileSync(
+		join(dir, "history/blitz.html"),
+		written(dir, "history/blitz.html").replace("</head>", `${script}</head>`),
+	);
+	writeFileSync(
+		join(dir, "index.html"),
+		written(dir, "index.html").replace(script, ""),
+	);
+	let message = "";
+	try {
+		verifyBuild({ outDir: dir, routes: ROUTES, head: HEAD });
+	} catch (error) {
+		message = String(error);
+	}
+	expect(message).toContain("history/blitz.html: has 1 JSON-LD scripts");
+	expect(message).toContain("index.html: has 0 JSON-LD scripts");
+});
+
+test("verifyBuild fails on a < that the JSON-LD text does not escape", async () => {
+	const dir = await prerendered();
+	const script = homeJsonLd(HEAD["/"] as Head);
+	writeFileSync(
+		join(dir, "index.html"),
+		written(dir, "index.html").replace(
+			script,
+			script.replace("The home.", "a<b"),
+		),
+	);
+	expect(() => verifyBuild({ outDir: dir, routes: ["/"], head: HEAD })).toThrow(
+		"index.html: JSON-LD has an unescaped <",
+	);
+});
+
+test("verifyBuild fails on a missing sitemap", async () => {
+	const dir = await prerendered();
+	rmSync(join(dir, "sitemap.xml"));
+	expect(() =>
+		verifyBuild({ outDir: dir, routes: ROUTES, head: HEAD }),
+	).toThrow("sitemap.xml: missing or not the head table's sitemap");
+});
+
+test("verifyBuild fails on a sitemap that is not the head table's", async () => {
+	const dir = await prerendered();
+	writeFileSync(join(dir, "sitemap.xml"), "<urlset></urlset>");
+	expect(() =>
+		verifyBuild({ outDir: dir, routes: ROUTES, head: HEAD }),
+	).toThrow("sitemap.xml: missing or not the head table's sitemap");
 });
 
 test("the Pages-like server serves each page route with its markup, and an unknown path with 404.html", async () => {
