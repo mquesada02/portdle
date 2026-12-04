@@ -18,9 +18,10 @@ export type PrerenderInput = BuildCheck & {
 
 const EMPTY_ROOT = '<div id="root"></div>';
 export const SITEMAP_FILE = "sitemap.xml";
-export const AUTHOR_TAG = '<meta name="author" content="mquesada02" />';
+const AUTHOR_NAME = "mquesada02";
+export const AUTHOR_TAG = `<meta name="author" content="${AUTHOR_NAME}" />`;
 const HOME_ROUTE = "/";
-const AUTHOR_URL = "https://github.com/mquesada02";
+const AUTHOR_URL = `https://github.com/${AUTHOR_NAME}`;
 const JSON_LD_OPEN = '<script type="application/ld+json">';
 const SCRIPT_CLOSE = "</script>";
 const TITLE_ELEMENT = /<title>[^<]*<\/title>/;
@@ -84,7 +85,7 @@ export function homeJsonLd(home: Head): string {
 				applicationCategory: "Game",
 				operatingSystem: "Any",
 				isAccessibleForFree: true,
-				author: { "@type": "Person", name: "mquesada02", url: AUTHOR_URL },
+				author: { "@type": "Person", name: AUTHOR_NAME, url: AUTHOR_URL },
 			},
 		],
 	};

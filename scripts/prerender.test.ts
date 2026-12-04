@@ -271,27 +271,16 @@ test("homeJsonLd escapes < so no text closes the script element", () => {
 	expect(script).toContain("\\u003c/script>");
 });
 
-test("verifyBuild fails on a page without the author tag", async () => {
-	const dir = await prerendered();
-	writeFileSync(
-		join(dir, "history/blitz.html"),
-		written(dir, "history/blitz.html").replace(AUTHOR_TAG, ""),
-	);
-	expect(() =>
-		verifyBuild({ outDir: dir, routes: ROUTES, head: HEAD }),
-	).toThrow(`history/blitz.html: missing ${AUTHOR_TAG}`);
-});
-
-test("verifyBuild fails on a 404.html without the author tag", async () => {
-	const dir = await prerendered();
-	writeFileSync(
-		join(dir, "404.html"),
-		written(dir, "404.html").replace(AUTHOR_TAG, ""),
-	);
-	expect(() =>
-		verifyBuild({ outDir: dir, routes: ROUTES, head: HEAD }),
-	).toThrow(`404.html: missing ${AUTHOR_TAG}`);
-});
+test.each(["history/blitz.html", "404.html"])(
+	"verifyBuild fails on %s without the author tag",
+	async (file) => {
+		const dir = await prerendered();
+		writeFileSync(join(dir, file), written(dir, file).replace(AUTHOR_TAG, ""));
+		expect(() =>
+			verifyBuild({ outDir: dir, routes: ROUTES, head: HEAD }),
+		).toThrow(`${file}: missing ${AUTHOR_TAG}`);
+	},
+);
 
 test("verifyBuild fails on a JSON-LD script outside the home page or a missing one on it", async () => {
 	const dir = await prerendered();
@@ -334,7 +323,15 @@ test("verifyBuild fails on a missing sitemap", async () => {
 	rmSync(join(dir, "sitemap.xml"));
 	expect(() =>
 		verifyBuild({ outDir: dir, routes: ROUTES, head: HEAD }),
-	).toThrow("sitemap.xml");
+	).toThrow("sitemap.xml: missing or not the head table's sitemap");
+});
+
+test("verifyBuild fails on a sitemap that is not the head table's", async () => {
+	const dir = await prerendered();
+	writeFileSync(join(dir, "sitemap.xml"), "<urlset></urlset>");
+	expect(() =>
+		verifyBuild({ outDir: dir, routes: ROUTES, head: HEAD }),
+	).toThrow("sitemap.xml: missing or not the head table's sitemap");
 });
 
 test("the Pages-like server serves each page route with its markup, and an unknown path with 404.html", async () => {
