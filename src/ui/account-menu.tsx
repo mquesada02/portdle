@@ -24,6 +24,7 @@ import {
 	SIGN_OUT_FAILURE,
 } from "./display-name-copy";
 import { NameConfirm } from "./name-confirm";
+import { PRIVACY_HREF } from "./privacy-href";
 
 type View =
 	| { kind: "loading" }
@@ -370,7 +371,7 @@ export function AccountMenu({
 								<p className="text-xs text-zinc-500 dark:text-zinc-400">
 									{SIGN_IN_REASON}{" "}
 									<a
-										href={`${import.meta.env.BASE_URL}privacy.html`}
+										href={PRIVACY_HREF}
 										target="_blank"
 										rel="noopener"
 										className="underline"
