@@ -1,7 +1,7 @@
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
-import { renderBlitz } from "../test/helpers";
+import { renderBlitz } from "../test/ui-helpers";
 import { CONTENT_WIDTH } from "./content-width";
 
 // The real started state, with a current puzzle that is not in the catalog.

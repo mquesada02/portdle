@@ -26,7 +26,7 @@ import { DigitSubmit } from "./digit-keypad";
 import { DigitSlots, type DigitSlotsHandle, SLOT_KEYS } from "./digit-slots";
 import { GlobalStats } from "./global-stats";
 import { defaultGuessMessage, NOT_IN_THIS_CATALOG } from "./guess-copy";
-import { MARK_BACKGROUND, markClasses, markLabel } from "./mark-style";
+import { markClasses, markLabel, tileMarkClasses } from "./mark-style";
 import { MissPopover } from "./miss-popover";
 import { ProgressNotice } from "./notice";
 import { usePullCount, usePulled } from "./pulled";
@@ -71,16 +71,6 @@ function DailySwitcher({ category }: { category: DailyCategory }) {
 			))}
 		</nav>
 	);
-}
-
-const MARK_BORDER: Record<Mark, string> = {
-	placed: "border-emerald-500",
-	present: "border-yellow-500",
-	absent: "border-zinc-500 dark:border-zinc-600",
-};
-
-function tileMarkClasses(mark: Mark): string {
-	return `${MARK_BORDER[mark]} ${MARK_BACKGROUND[mark]}`;
 }
 
 function Tiles({
