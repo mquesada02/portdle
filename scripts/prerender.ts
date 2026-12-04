@@ -17,6 +17,12 @@ export type PrerenderInput = BuildCheck & {
 };
 
 const EMPTY_ROOT = '<div id="root"></div>';
+export const SITEMAP_FILE = "sitemap.xml";
+export const AUTHOR_TAG = '<meta name="author" content="mquesada02" />';
+const HOME_ROUTE = "/";
+const AUTHOR_URL = "https://github.com/mquesada02";
+const JSON_LD_OPEN = '<script type="application/ld+json">';
+const SCRIPT_CLOSE = "</script>";
 const TITLE_ELEMENT = /<title>[^<]*<\/title>/;
 
 // A route renders with the query that gives it a valid page. One file serves
@@ -50,7 +56,48 @@ function canonicalTag(canonical: string): string {
 	return `<link rel="canonical" href="${escapeHtml(canonical)}" />`;
 }
 
-function page(template: string, head: Head, markup: string): string {
+// The sitemap of the head table: the canonical URL of each entry that has one,
+// in table order.
+export function sitemapXml(head: Record<string, Head>): string {
+	const urls = Object.values(head).flatMap((entry) =>
+		entry.canonical === null
+			? []
+			: [`<url><loc>${escapeHtml(entry.canonical)}</loc></url>`],
+	);
+	return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
+}
+
+// The structured data of the home page. `<` is escaped, so no text can close
+// the script element.
+export function homeJsonLd(home: Head): string {
+	const graph = {
+		"@context": "https://schema.org",
+		"@graph": [
+			{ "@type": "WebSite", name: "Portdle", url: home.canonical },
+			{
+				"@type": "VideoGame",
+				name: "Portdle",
+				url: home.canonical,
+				description: home.description,
+				genre: "Puzzle",
+				gamePlatform: "Web browser",
+				applicationCategory: "Game",
+				operatingSystem: "Any",
+				isAccessibleForFree: true,
+				author: { "@type": "Person", name: "mquesada02", url: AUTHOR_URL },
+			},
+		],
+	};
+	const json = JSON.stringify(graph).replaceAll("<", "\\u003c");
+	return `${JSON_LD_OPEN}${json}${SCRIPT_CLOSE}`;
+}
+
+function page(
+	template: string,
+	head: Head,
+	markup: string,
+	extraTags = "",
+): string {
 	if (!template.includes(EMPTY_ROOT)) {
 		throw new Error(`The template has no ${EMPTY_ROOT}.`);
 	}
@@ -61,6 +108,7 @@ function page(template: string, head: Head, markup: string): string {
 		titleTag(head),
 		descriptionTag(head),
 		...(head.canonical === null ? [] : [canonicalTag(head.canonical)]),
+		extraTags,
 	].join("");
 	// Function replacers insert the text as it is: `$&` in it is no pattern.
 	return template
@@ -81,12 +129,14 @@ export async function prerender(input: PrerenderInput): Promise<void> {
 	for (const route of routes) {
 		const entry = head[route] as Head;
 		const markup = await render(`${route}${RENDER_QUERY[route] ?? ""}`);
-		files.set(fileOf(route), page(template, entry, markup));
+		const extraTags = route === HOME_ROUTE ? homeJsonLd(entry) : "";
+		files.set(fileOf(route), page(template, entry, markup, extraTags));
 	}
 	for (const [file, html] of files) {
 		mkdirSync(dirname(join(outDir, file)), { recursive: true });
 		writeFileSync(join(outDir, file), html);
 	}
+	writeFileSync(join(outDir, SITEMAP_FILE), sitemapXml(head));
 	writeFileSync(
 		join(outDir, MANIFEST_FILE),
 		`${JSON.stringify({ routes }, null, 2)}\n`,
@@ -102,8 +152,10 @@ function read(outDir: string, file: string): string | undefined {
 }
 
 // Throws, naming every problem, when the build lacks what the app serves: a
-// page route with no head entry, no file or a file without its head tags; no
-// manifest; a 404.html that is not an empty app shell with the board redirect;
+// page route with no head entry, no file or a file without its head tags or
+// author tag, or with a wrong JSON-LD script count (one on the home page, none
+// elsewhere) or an unescaped `<` in it; a sitemap that is not the head table's;
+// no manifest; a 404.html that is not an empty app shell with the board redirect;
 // a privacy.html without its description or canonical link.
 export function verifyBuild(input: BuildCheck): void {
 	const { outDir, routes, head } = input;
@@ -131,6 +183,18 @@ export function verifyBuild(input: BuildCheck): void {
 				problems.push(`${file}: missing ${tag}`);
 			}
 		}
+		if (!html.includes(AUTHOR_TAG)) {
+			problems.push(`${file}: missing ${AUTHOR_TAG}`);
+		}
+		const scripts = html.split(JSON_LD_OPEN).slice(1);
+		if (scripts.length !== (route === HOME_ROUTE ? 1 : 0)) {
+			problems.push(`${file}: has ${scripts.length} JSON-LD scripts`);
+		} else if (scripts[0]?.split(SCRIPT_CLOSE)[0]?.includes("<")) {
+			problems.push(`${file}: JSON-LD has an unescaped <`);
+		}
+	}
+	if (read(outDir, SITEMAP_FILE) !== sitemapXml(head)) {
+		problems.push(`${SITEMAP_FILE}: missing or not the head table's sitemap`);
 	}
 	if (read(outDir, MANIFEST_FILE) === undefined) {
 		problems.push(`no ${MANIFEST_FILE}`);
@@ -139,6 +203,9 @@ export function verifyBuild(input: BuildCheck): void {
 	if (notFound === undefined) {
 		problems.push("no 404.html");
 	} else {
+		if (!notFound.includes(AUTHOR_TAG)) {
+			problems.push(`404.html: missing ${AUTHOR_TAG}`);
+		}
 		if (!notFound.includes(EMPTY_ROOT)) {
 			problems.push("404.html: #root is not empty");
 		}
